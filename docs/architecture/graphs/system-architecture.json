@@ -1,0 +1,45 @@
+{
+  "diagram_id": "Fig-2.1",
+  "title": "High-Level System Architecture",
+  "section": "2.1.1 / 2.1.2",
+  "description": "Three-tier distributed architecture: mobile and web clients, Laravel monolith (REST API + Inertia admin), FastAPI ML service, and MySQL/SQLite persistence with GIS visualization.",
+  "format": "directed_graph",
+  "render_hints": {
+    "tools": ["draw.io", "Lucidchart", "Mermaid"],
+    "mermaid_template": "flowchart TB\n  subgraph Clients[\"Client Tier\"]\n    WEB[PigHealthWeb Admin]\n    MOB[PigHealthMobile]\n  end\n  subgraph App[\"Application Tier\"]\n    API[Laravel 13 API + Web]\n  end\n  subgraph ML[\"ML Tier\"]\n    MLAPI[PigHealthMLAPI FastAPI]\n    YOLO[YOLOv8 best-cls.pt]\n  end\n  subgraph Data[\"Data Tier\"]\n    DB[(MySQL / SQLite)]\n    STORE[(Detection Images)]\n  end\n  WEB -->|HTTPS Inertia| API\n  MOB -->|HTTPS REST /api/v1| API\n  API -->|HTTP POST /v1/predict| MLAPI\n  MLAPI --> YOLO\n  API --> DB\n  API --> STORE"
+  },
+  "nodes": [
+    { "id": "admin_browser", "label": "Administrator Browser", "tier": "client", "technology": "Chrome/Edge/Firefox", "responsibilities": ["Admin dashboard", "GIS map", "Reports", "Registry CRUD"] },
+    { "id": "farmer_mobile", "label": "Farmer Mobile App", "tier": "client", "technology": "Expo SDK 54, React Native", "responsibilities": ["Camera scan", "Farm/pig management", "Detection history", "Notifications"] },
+    { "id": "inertia_spa", "label": "Inertia React Admin", "tier": "client", "technology": "React 19, Vite, TypeScript, Tailwind 4", "responsibilities": ["Server-driven pages", "Leaflet GIS map", "Enterprise UI shell"] },
+    { "id": "nginx", "label": "Reverse Proxy", "tier": "edge", "technology": "Nginx (production)", "responsibilities": ["TLS termination", "Static assets", "PHP-FPM proxy"] },
+    { "id": "laravel", "label": "Laravel Application", "tier": "application", "technology": "Laravel 13, PHP 8.3", "responsibilities": ["REST API", "Inertia web", "Business logic", "Auth"] },
+    { "id": "fortify", "label": "Fortify (Web Auth)", "tier": "application", "technology": "Laravel Fortify", "responsibilities": ["Admin session login", "2FA", "Password reset"] },
+    { "id": "sanctum", "label": "Sanctum (API Auth)", "tier": "application", "technology": "Laravel Sanctum", "responsibilities": ["Bearer tokens for mobile", "Token revocation"] },
+    { "id": "services", "label": "Service Layer", "tier": "application", "technology": "Repository → Service → Controller", "responsibilities": ["Detections", "Farms", "Reports", "ML client"] },
+    { "id": "ml_api", "label": "PigHealthMLAPI", "tier": "ai", "technology": "FastAPI, Uvicorn", "responsibilities": ["POST /v1/predict", "Image decode", "Classification gating"] },
+    { "id": "yolo_cls", "label": "YOLOv8 Classifier", "tier": "ai", "technology": "Ultralytics, best-cls.pt", "responsibilities": ["ASF, mange, swine_pox, healthy classification"] },
+    { "id": "mysql", "label": "MySQL / SQLite", "tier": "data", "technology": "MySQL 8+ or SQLite", "responsibilities": ["Users", "Farms", "Pigs", "Detections", "Notifications"] },
+    { "id": "storage", "label": "File Storage", "tier": "data", "technology": "Laravel public disk", "responsibilities": ["Detection images", "Avatars"] }
+  ],
+  "edges": [
+    { "from": "admin_browser", "to": "inertia_spa", "protocol": "local", "label": "renders" },
+    { "from": "inertia_spa", "to": "nginx", "protocol": "HTTPS", "label": "Inertia requests" },
+    { "from": "farmer_mobile", "to": "nginx", "protocol": "HTTPS", "label": "REST /api/v1" },
+    { "from": "nginx", "to": "laravel", "protocol": "HTTP", "label": "proxy_pass" },
+    { "from": "laravel", "to": "fortify", "protocol": "internal", "label": "web auth" },
+    { "from": "laravel", "to": "sanctum", "protocol": "internal", "label": "API auth" },
+    { "from": "laravel", "to": "services", "protocol": "internal", "label": "controllers" },
+    { "from": "services", "to": "ml_api", "protocol": "HTTP", "label": "DiseaseClassifier" },
+    { "from": "ml_api", "to": "yolo_cls", "protocol": "Python", "label": "inference" },
+    { "from": "services", "to": "mysql", "protocol": "SQL/ORM", "label": "Eloquent" },
+    { "from": "services", "to": "storage", "protocol": "filesystem", "label": "store images" }
+  ],
+  "layers": [
+    { "name": "Presentation", "nodes": ["admin_browser", "farmer_mobile", "inertia_spa"] },
+    { "name": "Edge / Delivery", "nodes": ["nginx"] },
+    { "name": "Application", "nodes": ["laravel", "fortify", "sanctum", "services"] },
+    { "name": "AI / ML", "nodes": ["ml_api", "yolo_cls"] },
+    { "name": "Persistence", "nodes": ["mysql", "storage"] }
+  ]
+}

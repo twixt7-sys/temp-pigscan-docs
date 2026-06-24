@@ -1,0 +1,145 @@
+PigHealthWeb/
+│
+├── artisan
+├── composer.json
+├── package.json
+├── vite.config.ts
+├── .env.example
+│
+├── app/                              # APPLICATION LAYER
+│   ├── Actions/Fortify/
+│   │   └── ResetUserPassword.php
+│   ├── Concerns/
+│   │   ├── PasswordValidationRules.php
+│   │   └── ProfileValidationRules.php
+│   ├── Enums/
+│   │   ├── Disease.php               # asf, mange, swine_pox, healthy
+│   │   ├── DetectionStatus.php       # pending, confirmed, monitored, dismissed
+│   │   ├── ProfileStatus.php         # pending, accepted, rejected
+│   │   └── UserRole.php              # admin, farmer
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Api/                  # Mobile REST API
+│   │   │   │   ├── AuthController.php
+│   │   │   │   ├── DashboardController.php
+│   │   │   │   ├── DetectionController.php
+│   │   │   │   ├── FarmController.php
+│   │   │   │   ├── NotificationController.php
+│   │   │   │   ├── PigController.php
+│   │   │   │   ├── ProfileController.php
+│   │   │   │   ├── SearchController.php
+│   │   │   │   └── SecurityController.php
+│   │   │   ├── Settings/             # Admin settings (Inertia)
+│   │   │   ├── AnalyticsController.php
+│   │   │   ├── DashboardController.php
+│   │   │   ├── DataExportController.php
+│   │   │   ├── DetectionController.php
+│   │   │   ├── FarmController.php
+│   │   │   ├── FarmerController.php
+│   │   │   ├── MapController.php
+│   │   │   ├── NotificationController.php
+│   │   │   ├── PigController.php
+│   │   │   ├── ProfileReviewController.php
+│   │   │   ├── ReportController.php
+│   │   │   ├── SearchSuggestionController.php
+│   │   │   └── UserManagementController.php
+│   │   ├── Middleware/
+│   │   │   ├── ApplyFarmerScope.php      # farmer.scope — tenant data isolation
+│   │   │   ├── EnsureProfileApproved.php # profile.approved — blocks pending farmers
+│   │   │   ├── EnsureWebAdmin.php        # web.admin — farmers cannot use web UI
+│   │   │   ├── HandleAppearance.php
+│   │   │   └── HandleInertiaRequests.php
+│   │   ├── Requests/                   # Form validation (web + Api + Settings)
+│   │   └── Concerns/                   # Pagination, unique farm/pig validators
+│   ├── Models/
+│   │   ├── User.php
+│   │   ├── Farmer.php
+│   │   ├── Farm.php
+│   │   ├── Pig.php
+│   │   └── Detection.php
+│   ├── Notifications/
+│   │   ├── DetectionRecordedNotification.php
+│   │   ├── ProfilePendingReviewNotification.php
+│   │   ├── ProfileReviewedNotification.php
+│   │   └── UserCredentialsNotification.php
+│   ├── Providers/
+│   │   ├── AppServiceProvider.php
+│   │   └── FortifyServiceProvider.php
+│   ├── Repositories/
+│   │   ├── Contracts/                  # Repository interfaces
+│   │   └── Eloquent/                   # Eloquent implementations
+│   ├── Services/
+│   │   ├── Ml/
+│   │   │   ├── DiseaseClassifier.php   # HTTP client → PigHealthMLAPI
+│   │   │   ├── ClassificationResult.php
+│   │   │   ├── ClassificationRejectedException.php
+│   │   │   └── MlApiStatusService.php
+│   │   ├── AnalyticsService.php
+│   │   ├── BarangayService.php
+│   │   ├── DetectionService.php
+│   │   ├── DetectionNotificationService.php
+│   │   ├── FarmerService.php
+│   │   ├── FarmerRegistrationService.php
+│   │   ├── FarmService.php
+│   │   ├── PigService.php
+│   │   ├── ProfileService.php
+│   │   ├── ProfileReviewService.php
+│   │   ├── ProfileReviewNotificationService.php
+│   │   ├── ReportService.php
+│   │   ├── SessionService.php
+│   │   └── UserManagementService.php
+│   └── Support/
+│       ├── TenantContext.php
+│       ├── UserPreferences.php
+│       ├── UserPresenter.php
+│       ├── AssetUrl.php
+│       └── AnalyticsFilters.php
+│
+├── bootstrap/app.php                   # Middleware aliases, routing, API JSON errors
+├── config/
+│   ├── services.php                    # ml_api URL, timeout, min confidence
+│   ├── fortify.php
+│   ├── sanctum.php
+│   └── reverb.php
+├── database/
+│   ├── migrations/                     # 15 migrations (users → detections)
+│   └── seeders/
+├── routes/
+│   ├── api.php                         # /api/v1 REST
+│   ├── web.php                         # Inertia admin routes
+│   ├── settings.php
+│   └── channels.php
+├── resources/js/                       # Inertia React SPA (see frontend_structure.tree)
+├── tests/                              # 21 Pest files, 64 test cases
+└── public/
+
+PigHealthMLAPI/
+│
+├── main.py                             # FastAPI POST /v1/predict
+├── requirements.txt
+├── .env.example
+├── best-cls.pt                         # Trained YOLOv8s-cls weights
+├── pig-detect.pt                       # Optional pig detector
+├── pdf_extractor.py
+├── scripts/
+│   ├── train.py
+│   ├── train_detector.py
+│   ├── prepare_dataset.py
+│   ├── build_detector_dataset.py
+│   ├── download_roboflow.py
+│   ├── count_dataset.py
+│   └── fetch_not_pig_*.py
+├── dataset_raw/{asf,mange,swine_pox,healthy,not_pig}/
+├── dataset_cls/{train,val,test}/       # YOLO classification splits
+├── dataset_det/                        # YOLO detection splits (large)
+└── docs/
+    ├── DATASET-SOURCES.md
+    └── PigHealth-*.pdf
+
+PigHealthMobile/
+│
+├── app.json
+├── src/                                # Expo app (see frontend_structure.tree)
+└── assets/
+
+docs/                                   # Capstone documentation (this tree)

@@ -1,0 +1,78 @@
+Title:
+PigHealth: A Computer Vision and GIS-Based Pig Disease Detection and Farm Monitoring
+
+---
+
+Capstone notes:
+- Locale: Compostela, Davao de Oro — small pig farmers, ASF/mange/swine pox context
+- CHED-ACHIEVE: applied research, community development, digital tools for agriculture
+- Related systems: PIGSAFE (GIS ASF surveillance), Edinburgh Pig Dataset CV research
+
+Brief Summary:
+PigHealth is a mobile and web-based system for early pig disease detection using computer vision
+and farm monitoring using GIS. Farmers capture pig images via the Expo mobile app; a YOLOv8
+classifier detects ASF, mange, swine pox, or healthy status. Administrators use a Laravel +
+Inertia web dashboard for registry management, GIS heatmaps, reports, and farmer profile review.
+
+Target Users:
+- Pig farmers (mobile app — scan, farms, pigs, records)
+- System administrators / agricultural technicians (web admin)
+
+Significance:
+- Enables earlier visual symptom detection than manual observation alone
+- Centralizes farmer, farm, and pig records with GPS coordinates
+- Visualizes disease hotspots on a map for barangay-level awareness
+- Supports exportable reports for agricultural stakeholders
+
+Algorithms & Models:
+- YOLOv8s-cls (best-cls.pt) — multi-class disease classification
+- YOLOv8 detect (pig-detect.pt) — pig presence gating
+- YOLOv8n COCO — negative gate (reject non-pig dominant subjects)
+- OpenCV — image decode and preprocessing
+
+Tech Stack:
+- PigHealthWeb: Laravel 13, Inertia.js, React 19, TypeScript, Tailwind 4, Leaflet
+- PigHealthMobile: Expo SDK 54, expo-router, expo-camera, expo-location
+- PigHealthMLAPI: FastAPI, Ultralytics, Uvicorn
+- Database: MySQL (prod) / SQLite (dev)
+
+Disease Classes (aligned across ML, API, web, mobile):
+- African Swine Fever (asf)
+- Mange (mange)
+- Swine Pox (swine_pox)
+- Healthy (healthy)
+
+System Design:
+1. Farmer registers on mobile → admin approves profile
+2. Farmer registers farms (GPS) and pigs (tag numbers)
+3. Farmer captures pig image in Scan tab
+4. Laravel stores image, calls PigHealthMLAPI /v1/predict
+5. Detection saved with disease, confidence, status
+6. Admin views map heatmap, updates status, exports reports
+
+Gaps Addressed:
+- No centralized pig health record system in locality
+- Late manual detection of visible symptoms
+- No GIS-linked disease tracking across farms/barangays
+- Fragmented tools (no integrated mobile scan + admin GIS + registry)
+
+Repository Layout:
+- PigHealthWeb/     — Laravel admin + REST API
+- PigHealthMobile/  — Expo farmer field app
+- PigHealthMLAPI/   — FastAPI ML inference
+- docs/             — Capstone documentation (HTML, JSON, graphs)
+
+Key Documentation:
+- docs/index.html
+- docs/chapter1/    — Introduction (IPO, scope, references)
+- docs/chapter2/    — Analysis, design, testing, maintenance
+- docs/architecture/ — Technical architecture + graph viewer
+- docs/ML-DATASET-PLAN.md — Training roadmap
+
+Default dev credentials (seeder):
+- admin@pighealth.test / password
+
+References (see chapter1/01-introduction.html):
+[1] Edinburgh Pig Dataset CV pipeline (arxiv.org/abs/2509.12047)
+[2] PIGSAFE GIS ASF surveillance (iaph.in)
+[3] Philippine ASF repopulation impact (philstar.com)

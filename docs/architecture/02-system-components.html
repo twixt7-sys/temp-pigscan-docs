@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.2 — System Components</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html" class="active">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 2 · §2.1.2 System Components</p>
+      <h1>System Components — Detailed Specification</h1>
+      <p class="lead">Expanded definitions of PigHealthWeb, PigHealthMobile, Laravel backend, PigHealthMLAPI, and persistence layers.</p>
+    </header>
+
+    <section id="web">
+      <h2><span class="ref">2.1.2.1</span> PigHealthWeb — Admin Frontend</h2>
+      <p><span class="chip">Laravel 13</span><span class="chip">Inertia.js v3</span><span class="chip">React 19</span><span class="chip">Vite</span><span class="chip">TypeScript</span><span class="chip">Tailwind 4</span><span class="chip">Leaflet</span></p>
+      <h3>Purpose</h3>
+      <p>Delivers all administrator-facing functionality: dashboard KPIs, farmer/farm/pig/detection registry, GIS map with heatmap, reports with export, profile review workflow, user management, and settings.</p>
+      <h3>Architecture</h3>
+      <p>Server-driven Inertia pages under <code>resources/js/pages/</code> with shared enterprise shell, data tables, forms, and chart components. Navigation configured in <code>app-navigation.ts</code>.</p>
+      <h3>Key Pages</h3>
+      <table>
+        <thead><tr><th>Page</th><th>Route</th><th>Function</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td>/dashboard</td><td>KPIs, disease breakdown, recent detections</td></tr>
+          <tr><td>Detections</td><td>/detections</td><td>List, create, show, status updates</td></tr>
+          <tr><td>Farmers / Farms / Pigs</td><td>/farmers, /farms, /pigs</td><td>Registry CRUD with search and pagination</td></tr>
+          <tr><td>GIS Map</td><td>/map</td><td>Leaflet markers + infectious disease heatmap</td></tr>
+          <tr><td>Reports</td><td>/reports</td><td>Filters, charts, PDF/CSV export</td></tr>
+          <tr><td>Profile Reviews</td><td>/profile-reviews</td><td>Approve/reject farmer registrations</td></tr>
+          <tr><td>Users</td><td>/users</td><td>Admin account management</td></tr>
+          <tr><td>Settings</td><td>/settings/*</td><td>Profile, security, 2FA, appearance</td></tr>
+        </tbody>
+      </table>
+      <figure class="diagram">
+        <figcaption>Figure 2.5 — Client Application Architecture</figcaption>
+        <div class="diagram-placeholder"><span class="fig-id">Fig-2.5</span><a href="graph-viewer.html">Open Graph Viewer</a> · <a href="graphs/frontend-component.json">frontend-component.json</a></div>
+      </figure>
+    </section>
+
+    <section id="mobile">
+      <h2><span class="ref">2.1.2.1b</span> PigHealthMobile — Farmer App</h2>
+      <p><span class="chip">Expo SDK 54</span><span class="chip">expo-router</span><span class="chip">React Native</span><span class="chip">TypeScript</span></p>
+      <h3>Purpose</h3>
+      <p>Field application for pig farmers: registration, camera disease scan, farm and pig management, detection history, notifications, and profile/security settings.</p>
+      <h3>Key Screens</h3>
+      <table>
+        <thead><tr><th>Screen</th><th>Function</th></tr></thead>
+        <tbody>
+          <tr><td>Home (index)</td><td>Dashboard metrics, quick actions</td></tr>
+          <tr><td>Scan</td><td>Camera capture, farm/pig selection, upload for classification</td></tr>
+          <tr><td>Records</td><td>Paginated detection history with disease labels</td></tr>
+          <tr><td>Farms / Pigs</td><td>CRUD with GPS capture for farms</td></tr>
+          <tr><td>Notifications</td><td>In-app alert inbox</td></tr>
+          <tr><td>Profile</td><td>Edit profile, avatar, theme, 2FA, password</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Shared lib:</strong> <code>lib/api.ts</code> (Sanctum REST client), <code>lib/media.ts</code> (camera helpers), <code>contexts/auth-context.tsx</code>.</p>
+    </section>
+
+    <section id="backend">
+      <h2><span class="ref">2.1.2.2</span> Laravel Backend</h2>
+      <p><span class="chip">Laravel 13</span><span class="chip">Fortify</span><span class="chip">Sanctum</span><span class="chip">Eloquent</span></p>
+      <h3>Purpose</h3>
+      <p>Central application server: REST API for mobile, Inertia web routes for admin, authentication, farmer data scoping, ML orchestration, GIS aggregation, and notifications.</p>
+      <h3>Layer Structure</h3>
+      <table>
+        <thead><tr><th>Layer</th><th>Path</th><th>Responsibilities</th></tr></thead>
+        <tbody>
+          <tr><td>API Controllers</td><td><code>app/Http/Controllers/Api/</code></td><td>Auth, Farm, Pig, Detection, Dashboard, Profile, Notification, Security</td></tr>
+          <tr><td>Web Controllers</td><td><code>app/Http/Controllers/</code></td><td>Farmer, Farm, Map, Report, ProfileReview, UserManagement</td></tr>
+          <tr><td>Services</td><td><code>app/Services/</code></td><td>DetectionService, FarmService, PigService, ReportService, DiseaseClassifier</td></tr>
+          <tr><td>Repositories</td><td><code>app/Repositories/</code></td><td>Eloquent query encapsulation</td></tr>
+          <tr><td>Middleware</td><td><code>app/Http/Middleware/</code></td><td>auth:sanctum, farmer.scope, profile.approved, web.admin</td></tr>
+        </tbody>
+      </table>
+      <figure class="diagram">
+        <figcaption>Figure 2.2 — Backend Layered Architecture</figcaption>
+        <div class="diagram-placeholder"><span class="fig-id">Fig-2.2</span><a href="graphs/backend-layers.json">backend-layers.json</a></div>
+      </figure>
+    </section>
+
+    <section id="domain">
+      <h2><span class="ref">2.1.2.2b</span> Domain Model &amp; Middleware</h2>
+      <h3>PHP Enums (<code>app/Enums/</code>)</h3>
+      <table>
+        <thead><tr><th>Enum</th><th>Values</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td><code>Disease</code></td><td>asf, mange, swine_pox, healthy</td><td>ML label, detection.disease, UI badges; <code>isInfectious()</code> excludes healthy</td></tr>
+          <tr><td><code>DetectionStatus</code></td><td>pending, confirmed, monitored, dismissed</td><td>Admin workflow; healthy scans auto-dismissed</td></tr>
+          <tr><td><code>UserRole</code></td><td>admin, farmer</td><td>RBAC; farmers blocked from web login</td></tr>
+          <tr><td><code>ProfileStatus</code></td><td>pending, accepted, rejected</td><td>Self-registration approval gate</td></tr>
+        </tbody>
+      </table>
+      <h3>Custom Middleware</h3>
+      <table>
+        <thead><tr><th>Alias</th><th>Class</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>farmer.scope</code></td><td>ApplyFarmerScope</td><td>Scopes Eloquent queries to authenticated farmer via TenantContext</td></tr>
+          <tr><td><code>profile.approved</code></td><td>EnsureProfileApproved</td><td>Blocks API access until admin accepts farmer profile</td></tr>
+          <tr><td><code>web.admin</code></td><td>EnsureWebAdmin</td><td>Restricts Inertia web routes to admin role only</td></tr>
+        </tbody>
+      </table>
+      <h3>Notifications (<code>app/Notifications/</code>)</h3>
+      <table>
+        <thead><tr><th>Class</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>DetectionRecordedNotification</td><td>New infectious detection stored</td></tr>
+          <tr><td>ProfilePendingReviewNotification</td><td>Farmer self-registers — alerts admins</td></tr>
+          <tr><td>ProfileReviewedNotification</td><td>Admin approves or rejects farmer profile</td></tr>
+          <tr><td>UserCredentialsNotification</td><td>Admin-created user credentials delivery</td></tr>
+        </tbody>
+      </table>
+      <h3>Service Layer (complete list)</h3>
+      <p><code>AnalyticsService</code>, <code>BarangayService</code>, <code>DetectionService</code>, <code>DetectionNotificationService</code>, <code>FarmerService</code>, <code>FarmerRegistrationService</code>, <code>FarmService</code>, <code>PigService</code>, <code>ProfileService</code>, <code>ProfileReviewService</code>, <code>ProfileReviewNotificationService</code>, <code>ReportService</code>, <code>SessionService</code>, <code>UserManagementService</code>, <code>Ml\DiseaseClassifier</code>, <code>Ml\MlApiStatusService</code></p>
+    </section>
+
+    <section id="ai">
+      <h2><span class="ref">2.1.2.3</span> PigHealthMLAPI</h2>
+      <p>See <a href="05-ai-pipeline.html">Chapter 5</a> for full pipeline specification. Summary:</p>
+      <ul>
+        <li><strong>Entry:</strong> <code>PigHealthMLAPI/main.py</code> — FastAPI + Uvicorn</li>
+        <li><strong>Endpoint:</strong> <code>POST /v1/predict</code> — multipart image → JSON classification</li>
+        <li><strong>Models:</strong> best-cls.pt (YOLOv8s-cls), pig-detect.pt, yolov8n.pt (COCO gate)</li>
+        <li><strong>Classes:</strong> asf, mange, swine_pox, healthy (+ not_pig rejection)</li>
+      </ul>
+    </section>
+
+    <section id="database">
+      <h2><span class="ref">2.1.2.4</span> Database &amp; Storage</h2>
+      <p>MySQL 8+ (<code>db_pig_health</code>) in production; SQLite for development. Core tables: users, farmers, farms, pigs, detections, notifications, personal_access_tokens, sessions.</p>
+      <p>File storage on Laravel <code>public</code> disk: detection images under <code>storage/app/public/detections/</code>, avatars under <code>avatars/</code>. Symlink via <code>php artisan storage:link</code>.</p>
+      <p>Full ERD: <a href="04-database-design.html">Chapter 4</a> and <code>graphs/database-erd.dbml</code>.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="01-high-level-architecture.html">← High-Level Architecture</a> ·
+      <a href="03-communication-protocols.html">Next: Communication Protocols →</a>
+    </footer>
+  </div>
+</body>
+</html>

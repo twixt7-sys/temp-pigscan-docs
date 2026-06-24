@@ -1,0 +1,83 @@
+{
+  "backend": {
+    "name": "PigHealthWeb",
+    "framework": "Laravel 13",
+    "language": "PHP 8.3+",
+    "pattern": "Repository → Service → Controller",
+    "path": "PigHealthWeb/"
+  },
+  "architecture_layers": {
+    "http": {
+      "description": "Controllers, middleware, form requests",
+      "paths": ["app/Http/Controllers/", "app/Http/Middleware/", "app/Http/Requests/"]
+    },
+    "services": {
+      "description": "Business logic and external integrations",
+      "paths": ["app/Services/", "app/Services/Ml/DiseaseClassifier.php"]
+    },
+    "repositories": {
+      "description": "Eloquent data access abstraction",
+      "paths": ["app/Repositories/"]
+    },
+    "domain": {
+      "description": "Models, enums, notifications",
+      "paths": ["app/Models/", "app/Enums/", "app/Notifications/"]
+    }
+  },
+  "feature_modules": {
+    "auth": {
+      "description": "Fortify (web admin) + Sanctum (mobile API) + 2FA",
+      "controllers": ["Api/AuthController", "Settings/SecurityController"],
+      "middleware": ["auth", "auth:sanctum", "web.admin"]
+    },
+    "registry": {
+      "description": "Farmers, farms, pigs with barangay and GPS",
+      "controllers": ["FarmerController", "FarmController", "PigController", "Api/FarmController", "Api/PigController"],
+      "services": ["FarmerService", "FarmService", "PigService"]
+    },
+    "detections": {
+      "description": "Image upload, ML classification, status workflow",
+      "controllers": ["DetectionController", "Api/DetectionController"],
+      "services": ["DetectionService", "Ml/DiseaseClassifier"]
+    },
+    "gis": {
+      "description": "Map aggregation and analytics drill-down",
+      "controllers": ["MapController", "AnalyticsController"]
+    },
+    "reports": {
+      "description": "Disease breakdowns, PDF/CSV export",
+      "controllers": ["ReportController", "DataExportController"],
+      "services": ["ReportService"]
+    },
+    "profile_review": {
+      "description": "Admin approval of farmer self-registration",
+      "controllers": ["ProfileReviewController"],
+      "middleware": ["profile.approved"]
+    },
+    "notifications": {
+      "description": "Database notifications for detections and profile events",
+      "controllers": ["NotificationController", "Api/NotificationController"]
+    }
+  },
+  "api_routing": {
+    "prefix": "/api/v1",
+    "file": "routes/api.php",
+    "middleware_groups": ["throttle:api-login", "auth:sanctum", "farmer.scope", "profile.approved"]
+  },
+  "web_routing": {
+    "file": "routes/web.php",
+    "middleware": ["auth", "verified", "web.admin"],
+    "renderer": "Inertia.js"
+  },
+  "database_integration": {
+    "orm": "Eloquent",
+    "migrations": "database/migrations/",
+    "default_connection": "mysql or sqlite"
+  },
+  "ml_integration": {
+    "service": "App\\Services\\Ml\\DiseaseClassifier",
+    "config": "config/services.php → ml_api",
+    "env": ["ML_API_URL", "ML_API_TIMEOUT", "ML_MIN_CONFIDENCE"],
+    "external_service": "PigHealthMLAPI POST /v1/predict"
+  }
+}

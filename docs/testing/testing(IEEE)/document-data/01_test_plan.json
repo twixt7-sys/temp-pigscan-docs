@@ -1,0 +1,23 @@
+{
+  "document_id": "IEEE-TP-01",
+  "project": "PigHealth",
+  "version": "1.0",
+  "date": "2026-06-25",
+  "scope": "System testing of PigHealth web admin, mobile API, and ML integration",
+  "test_levels": [
+    "Unit (Pest)",
+    "Integration (API)",
+    "System (E2E)",
+    "UAT (farmers)"
+  ],
+  "modules": [
+    "Authentication & RBAC",
+    "Farm & pig registry",
+    "Disease scan & ML",
+    "GIS map & heatmap",
+    "Reports & export",
+    "Notifications",
+    "Profile review",
+    "Mobile UI & general"
+  ]
+}

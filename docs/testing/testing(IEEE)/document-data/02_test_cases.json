@@ -1,0 +1,265 @@
+{
+  "project": "PigHealth",
+  "test_cases": [
+    {
+      "test_case_id": "PH-AUTH-001",
+      "module": "Authentication & RBAC",
+      "title": "Verify authentication & rbac — PH-AUTH-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-AUTH-002",
+      "module": "Authentication & RBAC",
+      "title": "Verify authentication & rbac — PH-AUTH-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-AUTH-003",
+      "module": "Authentication & RBAC",
+      "title": "Verify authentication & rbac — PH-AUTH-003",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-AUTH-004",
+      "module": "Authentication & RBAC",
+      "title": "Verify authentication & rbac — PH-AUTH-004",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-REG-001",
+      "module": "Farm & pig registry",
+      "title": "Verify farm & pig registry — PH-REG-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-REG-002",
+      "module": "Farm & pig registry",
+      "title": "Verify farm & pig registry — PH-REG-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-REG-003",
+      "module": "Farm & pig registry",
+      "title": "Verify farm & pig registry — PH-REG-003",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-SCAN-001",
+      "module": "Disease scan & ML",
+      "title": "Verify disease scan & ml — PH-SCAN-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-SCAN-002",
+      "module": "Disease scan & ML",
+      "title": "Verify disease scan & ml — PH-SCAN-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-SCAN-003",
+      "module": "Disease scan & ML",
+      "title": "Verify disease scan & ml — PH-SCAN-003",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-GIS-001",
+      "module": "GIS map & heatmap",
+      "title": "Verify gis map & heatmap — PH-GIS-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-GIS-002",
+      "module": "GIS map & heatmap",
+      "title": "Verify gis map & heatmap — PH-GIS-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-RPT-001",
+      "module": "Reports & export",
+      "title": "Verify reports & export — PH-RPT-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-RPT-002",
+      "module": "Reports & export",
+      "title": "Verify reports & export — PH-RPT-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-NOTIF-001",
+      "module": "Notifications",
+      "title": "Verify notifications — PH-NOTIF-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-NOTIF-002",
+      "module": "Notifications",
+      "title": "Verify notifications — PH-NOTIF-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-PROF-001",
+      "module": "Profile review",
+      "title": "Verify profile review — PH-PROF-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-PROF-002",
+      "module": "Profile review",
+      "title": "Verify profile review — PH-PROF-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-GEN-001",
+      "module": "Mobile UI & general",
+      "title": "Verify mobile ui & general — PH-GEN-001",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    },
+    {
+      "test_case_id": "PH-GEN-002",
+      "module": "Mobile UI & general",
+      "title": "Verify mobile ui & general — PH-GEN-002",
+      "priority": "High",
+      "preconditions": "PigHealthWeb, PigHealthMLAPI running; seeded admin and farmer accounts.",
+      "steps": [
+        "Execute API/UI flow per test plan.",
+        "Record actual result."
+      ],
+      "expected_result": "Behavior matches acceptance criteria in docs/general/Project.json.",
+      "test_type": "System"
+    }
+  ]
+}

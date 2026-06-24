@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch. II — System Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script defer src="assets/mermaid-init.js"></script>
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="../chapter1/index.html">Chapter I</a>
+      <a href="index.html">Index</a>
+      <a href="01-system-analysis.html" class="active">System Analysis</a>
+      <a href="02-system-design.html">System Design</a>
+      <a href="03-system-testing.html">System Testing</a>
+      <a href="04-system-maintenance.html">Maintenance</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="part-banner">Part A — System Analysis</p>
+      <h1>System Analysis</h1>
+      <p class="lead">
+        Defines the conceptual architecture, expected system behaviors, quality attributes,
+        and structured diagrams (use case, context DFD, Level 1 DFD) for the PigHealth platform.
+      </p>
+    </header>
+
+    <section id="architecture">
+      <h2>System Architecture</h2>
+      <p>
+        PigHealth is a <strong>distributed three-tier system</strong> combining a Laravel monolith
+        (web admin + REST API), an Expo mobile client for field farmers, and a dedicated FastAPI
+        ML inference service. The conceptual framework separates <em>users</em>, <em>client applications</em>,
+        <em>application services</em>, <em>AI processing</em>, and <em>data persistence</em>.
+      </p>
+
+      <h3>Conceptual Components</h3>
+      <table>
+        <thead><tr><th>Layer</th><th>Component</th><th>Technology</th><th>Interaction</th></tr></thead>
+        <tbody>
+          <tr><td>Users</td><td>Administrator, Farmer</td><td>Web browser / smartphone</td><td>HTTPS to PigHealthWeb; REST /api/v1 from mobile</td></tr>
+          <tr><td>Web Client</td><td>PigHealthWeb Admin</td><td>Laravel 13, Inertia.js, React 19, Vite, Tailwind 4</td><td>Inertia JSON + session cookies</td></tr>
+          <tr><td>Mobile Client</td><td>PigHealthMobile</td><td>Expo SDK 54, expo-router, React Native</td><td>REST JSON + Sanctum bearer token</td></tr>
+          <tr><td>Application</td><td>Laravel monolith</td><td>PHP 8.3, Fortify, Sanctum, Eloquent</td><td>Repository → Service → Controller pattern</td></tr>
+          <tr><td>AI / CV</td><td>PigHealthMLAPI</td><td>FastAPI, Ultralytics YOLOv8, OpenCV</td><td>HTTP POST /v1/predict from DiseaseClassifier</td></tr>
+          <tr><td>GIS</td><td>Map module</td><td>Leaflet, react-leaflet, heatmap plugin</td><td>Aggregates farm coordinates + detection records</td></tr>
+          <tr><td>Data</td><td>Relational DB + file storage</td><td>MySQL 8+ (prod) / SQLite (dev)</td><td>Eloquent ORM; public disk for images</td></tr>
+        </tbody>
+      </table>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.1 — Conceptual System Architecture</figcaption>
+        <div class="mermaid-host">
+          <pre class="mermaid">
+flowchart TB
+  subgraph Users["Users"]
+    ADM[Administrator]
+    FRM[Farmer]
+  end
+  subgraph Clients["Client Tier"]
+    WEB[PigHealthWeb Admin]
+    MOB[PigHealthMobile]
+  end
+  subgraph App["Application Tier — Laravel 13"]
+    API[REST API /api/v1]
+    INERTIA[Inertia Web Routes]
+    SVC[Services + Repositories]
+  end
+  subgraph ML["ML Tier — PigHealthMLAPI"]
+    FAST[FastAPI Uvicorn]
+    YOLO[YOLOv8 best-cls.pt]
+  end
+  subgraph Data["Data Tier"]
+    DB[(MySQL / SQLite)]
+    STORE[(Detection Images)]
+    MAP[GIS Heatmap Layer]
+  end
+  ADM --> WEB
+  FRM --> MOB
+  WEB -->|HTTPS Inertia| INERTIA
+  MOB -->|HTTPS JSON| API
+  INERTIA --> SVC
+  API --> SVC
+  SVC -->|HTTP POST| FAST
+  FAST --> YOLO
+  SVC --> DB
+  SVC --> STORE
+  SVC --> MAP
+  WEB --> MAP
+          </pre>
+        </div>
+        <details class="graph-source"><summary>Extended architecture reference</summary>
+          <p style="padding:0 1rem 1rem;font-size:0.85rem;color:var(--muted)">
+            See <a href="../architecture/01-high-level-architecture.html">Architecture §2.1</a> and
+            <code>architecture/graphs/system-architecture.json</code> for deployment topology and component detail.
+          </p>
+        </details>
+      </figure>
+
+      <h3>User–System Interactions</h3>
+      <ul>
+        <li><strong>Administrator (web only)</strong> reviews farmer registrations, manages registry records, monitors the GIS map and heatmap, updates detection statuses, exports reports (PDF/CSV), and manages system users.</li>
+        <li><strong>Farmer (mobile only)</strong> registers and awaits profile approval, creates farms with GPS, registers pigs, captures pig images for disease scan, views detection history, and receives notifications.</li>
+        <li><strong>System</strong> forwards scan images to PigHealthMLAPI, persists detections with confidence scores, links records to farms/pigs, aggregates spatial data for heatmaps, and enforces role-based access and farmer data scoping.</li>
+      </ul>
+    </section>
+
+    <section id="requirements">
+      <h2>Functional and Non-Functional Requirements</h2>
+      <p>
+        Requirements were derived from capstone objectives (Chapter I IPO), stakeholder needs of pig farmers
+        in Compostela, and iterative prototype validation. Each item is numbered for traceability to test cases
+        (prefixes <code>FR-</code>, <code>NFR-</code>).
+      </p>
+
+      <h3>Functional Requirements</h3>
+      <ol class="req-list fr">
+        <li>The system shall allow farmers to register via the mobile app with barangay, contact, and avatar; new accounts require admin profile approval before full access.</li>
+        <li>The system shall authenticate administrators via web session (Fortify) and farmers via Sanctum API tokens with optional two-factor authentication.</li>
+        <li>The system shall enforce role-based access: Admin (web only), Farmer (mobile API only); farmers may access only their own scoped data.</li>
+        <li>Farmers shall create, update, and list farms with name, address, barangay, and GPS coordinates (latitude/longitude).</li>
+        <li>Farmers shall create, update, and list pigs with tag number, breed, sex, birth date, linked to a farm.</li>
+        <li>Farmers shall capture or upload pig images and submit them for disease classification via POST /api/v1/detections.</li>
+        <li>The system shall classify images into one of: ASF, mange, swine pox, or healthy using PigHealthMLAPI (YOLOv8).</li>
+        <li>The system shall store detection records with disease label, confidence score, image path, farm/pig linkage, and status (pending, confirmed, monitored, dismissed).</li>
+        <li>Administrators shall view, filter, and update detection statuses on the web dashboard.</li>
+        <li>Administrators shall view a GIS map with farm markers and a heatmap layer weighted by infectious detections (ASF, mange, swine pox).</li>
+        <li>Administrators shall generate reports filtered by barangay, disease, status, and date range with PDF and CSV export.</li>
+        <li>Administrators shall approve or reject self-registered farmer profiles with rejection reason notification.</li>
+        <li>Administrators shall manage user accounts (create admin users, soft-delete, role assignment).</li>
+        <li>The system shall send in-app notifications for new infectious detections and profile review outcomes.</li>
+        <li>Farmers shall view a mobile dashboard with disease breakdown metrics and recent detection history.</li>
+      </ol>
+
+      <h3>Non-Functional Requirements</h3>
+      <ol class="req-list nfr">
+        <li><strong>Performance:</strong> REST API responses ≤ 2 s under normal load; ML inference target ≤ 5 s per image on CPU.</li>
+        <li><strong>Scalability:</strong> Support multiple concurrent farmers and admins on a single VPS; ML service horizontally separable.</li>
+        <li><strong>Security:</strong> Bcrypt password hashing; Sanctum tokens; Fortify 2FA; HTTPS in production; farmer data scoping middleware.</li>
+        <li><strong>Reliability:</strong> ML client degrades to development placeholder when PigHealthMLAPI is unreachable; API returns structured error responses.</li>
+        <li><strong>Usability:</strong> Mobile-first scan workflow with camera integration; admin enterprise shell with searchable data tables and map controls.</li>
+        <li><strong>Maintainability:</strong> Repository → Service → Controller layering; documented REST catalog; automated Pest/PHPUnit feature tests.</li>
+        <li><strong>Portability:</strong> Runs on Windows/Linux dev; MySQL production; Expo cross-platform mobile (Android/iOS).</li>
+        <li><strong>Accuracy:</strong> ML outputs include confidence and margin thresholds (MIN_CONFIDENCE ≥ 55%, MIN_MARGIN ≥ 12%) before accepting classification.</li>
+      </ol>
+    </section>
+
+    <section id="use-case">
+      <h2>Use Case Diagram</h2>
+      <p>Shows primary actors (Administrator, Farmer) and their interactions with the PigHealth system boundary.</p>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.2 — Use Case Diagram</figcaption>
+        <div class="mermaid-host">
+          <pre class="mermaid">
+flowchart LR
+  subgraph Actors
+    ADM((Administrator))
+    FRM((Farmer))
+  end
+  subgraph System["PigHealth System"]
+    UC1[Authenticate]
+    UC2[Review Farmer Profile]
+    UC3[Manage Registry]
+    UC4[View GIS Map]
+    UC5[Generate Reports]
+    UC6[Update Detection Status]
+    UC7[Register Account]
+    UC8[Manage Farms and Pigs]
+    UC9[Scan Pig Image]
+    UC10[View Detection History]
+    UC11[Receive Notifications]
+  end
+  ADM --> UC1
+  ADM --> UC2
+  ADM --> UC3
+  ADM --> UC4
+  ADM --> UC5
+  ADM --> UC6
+  FRM --> UC1
+  FRM --> UC7
+  FRM --> UC8
+  FRM --> UC9
+  FRM --> UC10
+  FRM --> UC11
+  UC9 -.-> UC6
+  UC9 -.-> UC4
+          </pre>
+        </div>
+        <details class="graph-source"><summary>JSON source (Fig-2.2)</summary><pre id="json-uc"></pre></details>
+      </figure>
+    </section>
+
+    <section id="dfd0">
+      <h2>Context Flow Diagram (Level 0 DFD)</h2>
+      <p>
+        Illustrates business-level data flows between external entities and the system as a single
+        process. Notation follows <strong>Gane and Sarson</strong> conventions.
+      </p>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.3 — Context Diagram (Level 0 DFD)</figcaption>
+        <div class="mermaid-host">
+          <pre class="mermaid">
+flowchart LR
+  E1[Administrator]
+  E2[Farmer]
+  E3[Smartphone Camera]
+  P0(("P0: PigHealth\nDisease Detection\n&amp; Farm Monitoring"))
+  E1 -->|"Profile reviews,\nregistry updates,\nreport queries"| P0
+  P0 -->|"GIS map, heatmap,\nreports, exports"| E1
+  E2 -->|"Pig images,\nfarm/pig data,\nregistration"| P0
+  P0 -->|"Scan results,\ndashboard,\nnotifications"| E2
+  E3 -->|"Captured JPEG\n(via mobile app)"| P0
+          </pre>
+        </div>
+        <details class="graph-source"><summary>JSON source (Fig-2.3)</summary><pre id="json-dfd0"></pre></details>
+      </figure>
+    </section>
+
+    <section id="dfd1">
+      <h2>Level 1 DFD</h2>
+      <p>
+        Decomposes process P0 into subprocesses, data stores, and detailed flows. Aligns with
+        PigHealthWeb modules: authentication, registry, detection/ML, GIS aggregation, reports, and notifications.
+      </p>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.4 — Level 1 DFD (Gane &amp; Sarson)</figcaption>
+        <div class="mermaid-host">
+          <pre class="mermaid">
+flowchart TB
+  E1[Administrator]
+  E2[Farmer]
+  E3[Camera]
+
+  P1(("P1: Authenticate\n&amp; Authorize"))
+  P2(("P2: Manage\nRegistry"))
+  P3(("P3: Disease\nScan &amp; Classify"))
+  P4(("P4: GIS Map\n&amp; Heatmap"))
+  P5(("P5: Generate\nReports"))
+  P6(("P6: Profile\nReview"))
+
+  D1[("D1: Users\n&amp; Farmers")]
+  D2[("D2: Farms\n&amp; Pigs")]
+  D3[("D3: Detections")]
+  D4[("D4: Notifications")]
+
+  E1 --> P1
+  E2 --> P1
+  P1 <--> D1
+
+  E2 --> P2
+  E1 --> P2
+  P2 <--> D2
+
+  E3 --> P3
+  E2 --> P3
+  P3 --> D3
+  D2 --> P3
+
+  E1 --> P4
+  D2 --> P4
+  D3 --> P4
+  P4 --> E1
+
+  E1 --> P5
+  D3 --> P5
+  D2 --> P5
+  P5 --> E1
+
+  E1 --> P6
+  D1 --> P6
+  P6 --> D4
+  P3 --> D4
+          </pre>
+        </div>
+        <details class="graph-source"><summary>JSON source (Fig-2.4)</summary><pre id="json-dfd1"></pre></details>
+      </figure>
+
+      <h3>Process Descriptions</h3>
+      <table>
+        <thead><tr><th>Process</th><th>Module</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td>Fortify + Sanctum</td><td>Web admin session login, mobile token auth, 2FA, profile.approved gate</td></tr>
+          <tr><td>P2</td><td>FarmService, PigService, FarmerService</td><td>CRUD for farmers, farms, pigs with GPS and barangay data</td></tr>
+          <tr><td>P3</td><td>DetectionService + DiseaseClassifier</td><td>Image upload → PigHealthMLAPI → store detection record</td></tr>
+          <tr><td>P4</td><td>MapController + map/index.tsx</td><td>Aggregate coordinates and infectious detections for Leaflet heatmap</td></tr>
+          <tr><td>P5</td><td>ReportService, ReportController</td><td>Barangay/disease/status breakdowns, PDF/CSV export</td></tr>
+          <tr><td>P6</td><td>ProfileReviewController</td><td>Admin approve/reject farmer registrations; notify farmer</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="index.html">← Chapter II Index</a> ·
+      <a href="02-system-design.html">Next: System Design →</a>
+    </footer>
+  </div>
+  <script>
+    fetch('graphs/use-case.json').then(r=>r.text()).then(t=>{document.getElementById('json-uc').textContent=t});
+    fetch('graphs/dfd-level0.json').then(r=>r.text()).then(t=>{document.getElementById('json-dfd0').textContent=t});
+    fetch('graphs/dfd-level1.json').then(r=>r.text()).then(t=>{document.getElementById('json-dfd1').textContent=t});
+  </script>
+</body>
+</html>

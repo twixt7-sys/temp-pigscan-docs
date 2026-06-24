@@ -1,0 +1,156 @@
+{
+  "database": {
+    "type": "MySQL 8+ (production) / SQLite (development)",
+    "naming_convention": "snake_case",
+    "id_strategy": "bigint auto-increment",
+    "orm": "Laravel Eloquent"
+  },
+  "tables": {
+    "users": {
+      "description": "System accounts — admin (web) and farmer (mobile API)",
+      "fields": {
+        "id": "bigint PK",
+        "name": "string",
+        "email": "string unique",
+        "email_verified_at": "timestamp nullable",
+        "password": "string hashed",
+        "role": "enum admin|farmer",
+        "farmer_id": "bigint FK farmers nullable",
+        "preferences": "json nullable",
+        "avatar_path": "string nullable",
+        "profile_status": "enum pending|accepted|rejected",
+        "profile_reviewed_at": "timestamp nullable",
+        "profile_reviewed_by": "bigint FK users nullable",
+        "profile_rejection_reason": "text nullable",
+        "two_factor_secret": "text nullable",
+        "two_factor_recovery_codes": "text nullable",
+        "two_factor_confirmed_at": "timestamp nullable",
+        "last_login_at": "timestamp nullable",
+        "remember_token": "string nullable",
+        "deleted_at": "timestamp nullable soft delete",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "farmers": {
+      "description": "Farmer registry entity linked to user accounts",
+      "fields": {
+        "id": "bigint PK",
+        "name": "string",
+        "contact_number": "string nullable",
+        "barangay": "string nullable indexed",
+        "address": "string nullable",
+        "latitude": "decimal(10,7) nullable",
+        "longitude": "decimal(10,7) nullable",
+        "notes": "text nullable",
+        "deleted_at": "timestamp nullable",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "farms": {
+      "description": "Farm locations under a farmer",
+      "fields": {
+        "id": "bigint PK",
+        "farmer_id": "bigint FK farmers cascade",
+        "name": "string unique per farmer",
+        "barangay": "string nullable",
+        "address": "string nullable",
+        "latitude": "decimal(10,7) nullable",
+        "longitude": "decimal(10,7) nullable",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "pigs": {
+      "description": "Individual pig records within a farm",
+      "fields": {
+        "id": "bigint PK",
+        "farm_id": "bigint FK farms cascade",
+        "tag_number": "string unique per farm",
+        "breed": "string nullable",
+        "sex": "string nullable",
+        "birth_date": "date nullable",
+        "notes": "text nullable",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "detections": {
+      "description": "Disease scan results from ML classification",
+      "fields": {
+        "id": "bigint PK",
+        "farm_id": "bigint FK farms cascade",
+        "pig_id": "bigint FK pigs nullable null on delete",
+        "image_path": "string nullable",
+        "disease": "enum asf|mange|swine_pox|healthy",
+        "confidence": "decimal(5,2) default 0",
+        "status": "enum pending|confirmed|monitored|dismissed",
+        "notes": "text nullable",
+        "detected_at": "timestamp nullable indexed",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "notifications": {
+      "description": "Laravel database notifications (UUID PK)",
+      "fields": {
+        "id": "uuid PK",
+        "type": "string notification class",
+        "notifiable_type": "string morph",
+        "notifiable_id": "bigint morph",
+        "data": "json",
+        "read_at": "timestamp nullable",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "personal_access_tokens": {
+      "description": "Sanctum API tokens for mobile authentication",
+      "fields": {
+        "id": "bigint PK",
+        "tokenable_type": "string",
+        "tokenable_id": "bigint",
+        "name": "string",
+        "token": "string hashed",
+        "abilities": "text nullable",
+        "last_used_at": "timestamp nullable",
+        "expires_at": "timestamp nullable",
+        "created_at": "timestamp",
+        "updated_at": "timestamp"
+      }
+    },
+    "sessions": {
+      "description": "Web session storage for admin Fortify login",
+      "fields": {
+        "id": "string PK",
+        "user_id": "bigint FK nullable indexed",
+        "ip_address": "string(45) nullable",
+        "user_agent": "text nullable",
+        "payload": "longtext",
+        "last_activity": "integer indexed"
+      }
+    }
+  },
+  "relationships": [
+    "users N---1 farmers (farmer_id)",
+    "users N---1 users (profile_reviewed_by)",
+    "farmers 1---* farms",
+    "farmers 1---* pigs (through farms)",
+    "farms 1---* pigs",
+    "farms 1---* detections",
+    "pigs 1---* detections",
+    "users 1---* personal_access_tokens",
+    "users 1---* notifications (morph notifiable)"
+  ],
+  "indexes": [
+    "users.email",
+    "users.role",
+    "farmers.barangay",
+    "farms.(farmer_id, name) unique",
+    "pigs.(farm_id, tag_number) unique",
+    "detections.disease",
+    "detections.status",
+    "detections.detected_at"
+  ]
+}

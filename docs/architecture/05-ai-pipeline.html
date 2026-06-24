@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.5 — AI / Computer Vision Module</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html" class="active">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 5 · §2.1.2.3 AI Module</p>
+      <h1>Computer Vision Disease Classification Pipeline</h1>
+      <p class="lead">PigHealthMLAPI — FastAPI service with YOLOv8 classification, pig detection gating, and confidence validation for ASF, mange, swine pox, and healthy labels.</p>
+    </header>
+
+    <section>
+      <h2>Module Overview</h2>
+      <p>PigHealthMLAPI runs as a standalone Python service at <code>PigHealthMLAPI/main.py</code>. Laravel's <code>App\Services\Ml\DiseaseClassifier</code> forwards uploaded pig images via HTTP and maps the JSON response to <code>Detection</code> records.</p>
+      <table>
+        <thead><tr><th>Integration Point</th><th>Path</th></tr></thead>
+        <tbody>
+          <tr><td>Laravel client</td><td><code>app/Services/Ml/DiseaseClassifier.php</code></td></tr>
+          <tr><td>ML entrypoint</td><td><code>PigHealthMLAPI/main.py</code></td></tr>
+          <tr><td>Config env</td><td><code>ML_API_URL</code> in Laravel <code>.env</code></td></tr>
+          <tr><td>Classifier weights</td><td><code>PigHealthMLAPI/best-cls.pt</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Pipeline Stages</h2>
+      <figure class="diagram">
+        <figcaption>Figure 2.3 — AI Pipeline Components</figcaption>
+        <div class="diagram-placeholder"><span class="fig-id">Fig-2.3</span><a href="graph-viewer.html">Graph Viewer</a> · <a href="graphs/ai-pipeline-component.json">ai-pipeline-component.json</a></div>
+      </figure>
+
+      <table>
+        <thead><tr><th>Stage</th><th>Component</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>1. Input</td><td>Image Upload</td><td>JPEG/PNG from mobile camera or web form (multipart)</td></tr>
+          <tr><td>2. Preprocess</td><td>OpenCV Decode</td><td>Bytes → BGR numpy array</td></tr>
+          <tr><td>3. Gate</td><td>Pig Detector (pig-detect.pt)</td><td>YOLO detection confirms pig presence in frame</td></tr>
+          <tr><td>4. Gate</td><td>COCO Negative Gate (yolov8n.pt)</td><td>Rejects dominant person/vehicle/non-animal subjects</td></tr>
+          <tr><td>5. Inference</td><td>Disease Classifier (best-cls.pt)</td><td>YOLOv8s-cls top-5 class probabilities</td></tr>
+          <tr><td>6. Postprocess</td><td>Threshold Validator</td><td>MIN_CONFIDENCE ≥ 55%, MIN_MARGIN ≥ 12%</td></tr>
+          <tr><td>7. Postprocess</td><td>Label Normalizer</td><td>Maps training aliases → asf/mange/swine_pox/healthy</td></tr>
+          <tr><td>8. Output</td><td>JSON Response</td><td>status: success | rejected | error</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Models &amp; Libraries</h2>
+      <table>
+        <thead><tr><th>Model</th><th>File</th><th>Task</th><th>Classes</th></tr></thead>
+        <tbody>
+          <tr><td>YOLOv8s-cls</td><td>best-cls.pt</td><td>Classification</td><td>asf, mange, swine_pox, healthy, not_pig</td></tr>
+          <tr><td>YOLOv8 detect</td><td>pig-detect.pt</td><td>Detection</td><td>pig bounding box</td></tr>
+          <tr><td>YOLOv8n COCO</td><td>yolov8n.pt</td><td>Negative gate</td><td>COCO 80 classes (person, car, etc.)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Libraries:</strong> FastAPI, Uvicorn, Ultralytics, OpenCV, NumPy.</p>
+    </section>
+
+    <section>
+      <h2>Classification Thresholds</h2>
+      <table>
+        <thead><tr><th>Parameter</th><th>Value</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>MIN_CONFIDENCE</td><td>55%</td><td>Top-1 probability must exceed threshold</td></tr>
+          <tr><td>MIN_MARGIN</td><td>12%</td><td>Gap between top-1 and top-2 must be sufficient</td></tr>
+          <tr><td>Rejected status</td><td>not_pig / low confidence</td><td>Returns status: rejected with reason string</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Output Schema</h2>
+      <h3>Success</h3>
+      <pre class="graph-source" style="padding:1rem;border-radius:10px"><code>{
+  "status": "success",
+  "disease": "asf",
+  "confidence": 72.3,
+  "margin": 18.5,
+  "probabilities": { "asf": 72.3, "mange": 8.1, "swine_pox": 5.2, "healthy": 14.4 }
+}</code></pre>
+      <h3>Rejected</h3>
+      <pre class="graph-source" style="padding:1rem;border-radius:10px"><code>{
+  "status": "rejected",
+  "reason": "No pig detected in image",
+  "disease": null,
+  "confidence": 0
+}</code></pre>
+    </section>
+
+    <section>
+      <h2>Training Pipeline</h2>
+      <ol>
+        <li><code>dataset_raw/</code> → <code>prepare_dataset.py</code> → <code>dataset_cls/</code></li>
+        <li><code>train.py</code> → <code>best-cls.pt</code> (YOLOv8s-cls fine-tuning)</li>
+        <li><code>build_detector_dataset.py</code> → <code>dataset_det/</code></li>
+        <li><code>train_detector.py</code> → <code>pig-detect.pt</code></li>
+      </ol>
+      <p>Dataset sources and labeling guidelines: <code>PigHealthMLAPI/docs/DATASET-SOURCES.md</code>, <code>docs/ML-DATASET-PLAN.md</code>.</p>
+    </section>
+
+    <section>
+      <h2>Laravel Integration Flow</h2>
+      <ol>
+        <li>Farmer POSTs image to <code>/api/v1/detections</code></li>
+        <li><code>DetectionService</code> validates request, calls <code>DiseaseClassifier::classify()</code></li>
+        <li>HTTP POST image bytes to <code>{ML_API_URL}/v1/predict</code></li>
+        <li>Parse JSON; on success create <code>Detection</code> with disease + confidence</li>
+        <li>Store image on public disk; fire <code>DetectionRecorded</code> notification if infectious</li>
+        <li>On ML unavailable: dev fallback placeholder (logged warning)</li>
+      </ol>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="04-database-design.html">← Database Design</a> ·
+      <a href="06-deployment.html">Next: Deployment →</a>
+    </footer>
+  </div>
+</body>
+</html>

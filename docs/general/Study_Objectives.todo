@@ -1,0 +1,19 @@
+# Study objectives — scratch / checklist
+
+## General
+- [x] Develop PigHealth mobile + web system with CV + GIS
+
+## Specific (IPO)
+- [x] 1. Data capture — farmer/farm/pig registry, image upload
+- [x] 2. CV disease detection — ASF, mange, swine pox via YOLOv8
+- [x] 3. GIS — farm coordinates, map markers, heatmap
+- [x] 4. Reports — disease breakdown, PDF/CSV export
+- [ ] 5. ML accuracy target — 1,000+ images per class (see ML-DATASET-PLAN.md)
+- [ ] 6. UTAUT field study with local farmers
+- [ ] 7. Production deployment on VPS
+
+## Manuscript
+- [x] Chapter I HTML (docs/chapter1/)
+- [x] Chapter II HTML (docs/chapter2/)
+- [x] Architecture docs (docs/architecture/)
+- [ ] Integrate figures into MAIN_DOCUMENT.docx

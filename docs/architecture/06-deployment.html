@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.6 — Deployment Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html" class="active">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 6 · §2.1.4 Deployment Architecture</p>
+      <h1>Deployment Topology</h1>
+      <p class="lead">Development and production deployment models for PigHealthWeb, PigHealthMLAPI, and PigHealthMobile.</p>
+    </header>
+
+    <section>
+      <h2>Figure 2.4 — Deployment Topology</h2>
+      <figure class="diagram">
+        <div class="diagram-placeholder">
+          <span class="fig-id">Fig-2.4</span>
+          <p><a href="graph-viewer.html">Graph Viewer</a> · <a href="graphs/deployment-topology.json">deployment-topology.json</a></p>
+        </div>
+      </figure>
+    </section>
+
+    <section id="dev">
+      <h2>Development Environment</h2>
+      <p>Local Windows/Linux development with separate terminals for each service.</p>
+      <table>
+        <thead><tr><th>Service</th><th>Command</th><th>Port</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Laravel</td><td><code>php artisan serve</code></td><td>8000</td><td>Web + REST API</td></tr>
+          <tr><td>Vite HMR</td><td><code>npm run dev</code></td><td>5173</td><td>Inertia React hot reload</td></tr>
+          <tr><td>PigHealthMLAPI</td><td><code>uvicorn main:app --reload --port 8001</code></td><td>8001</td><td>ML inference (ML_API_URL)</td></tr>
+          <tr><td>Expo</td><td><code>npx expo start</code></td><td>8081</td><td>Mobile dev server</td></tr>
+          <tr><td>Database</td><td>SQLite or XAMPP MySQL</td><td>3306</td><td>Persistence</td></tr>
+        </tbody>
+      </table>
+      <h3>Dev Setup Checklist</h3>
+      <ol>
+        <li><code>composer install</code> in PigHealthWeb; copy <code>.env.example</code> → <code>.env</code></li>
+        <li><code>php artisan migrate --seed</code> (optional admin/farmer seed data)</li>
+        <li><code>php artisan storage:link</code></li>
+        <li><code>npm install && npm run dev</code></li>
+        <li>Python venv in PigHealthMLAPI; <code>pip install -r requirements.txt</code></li>
+        <li>Set <code>ML_API_URL=http://127.0.0.1:8001</code> in Laravel .env</li>
+        <li>Expo: set API base URL to host machine IP for physical device testing</li>
+      </ol>
+    </section>
+
+    <section id="prod">
+      <h2>Production Environment</h2>
+      <p>Recommended multi-service deployment on a VPS with TLS edge proxy. PigHealthMLAPI bound to internal network only.</p>
+      <table>
+        <thead><tr><th>Service</th><th>Technology</th><th>Port</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>Edge</td><td>Nginx</td><td>443 (HTTPS)</td><td>TLS termination, static assets, PHP-FPM proxy</td></tr>
+          <tr><td>Application</td><td>PHP-FPM + Laravel</td><td>9000 (socket)</td><td>Web + REST API</td></tr>
+          <tr><td>ML Service</td><td>Uvicorn (PigHealthMLAPI)</td><td>8001 (internal)</td><td>Classification inference</td></tr>
+          <tr><td>Database</td><td>MySQL 8</td><td>3306</td><td>db_pig_health</td></tr>
+          <tr><td>Cache (optional)</td><td>Redis</td><td>6379</td><td>Queue, cache, Reverb</td></tr>
+          <tr><td>Mobile</td><td>Expo EAS Build</td><td>—</td><td>APK/IPA distribution to farmers</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Traffic Flow</h3>
+      <ol>
+        <li>Admin browser → Nginx (HTTPS) → PHP-FPM → Laravel Inertia responses</li>
+        <li>Farmer mobile → Nginx (HTTPS) → PHP-FPM → Laravel /api/v1 JSON</li>
+        <li>Laravel → internal HTTP → PigHealthMLAPI (not public)</li>
+        <li>Laravel → MySQL TCP 3306; filesystem → storage/app/public</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Cloud Hosting Options (Within Scope)</h2>
+      <ul>
+        <li>VPS providers: DigitalOcean, Linode, AWS EC2 (single instance)</li>
+        <li>Managed MySQL: AWS RDS, PlanetScale, or co-located MySQL on VPS</li>
+        <li>Object storage for detection images: S3-compatible bucket (optional migration from local disk)</li>
+        <li>GPU instance optional for ML <em>training</em>; CPU inference sufficient for capstone demo scale</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Production Environment Variables</h2>
+      <table>
+        <thead><tr><th>Variable</th><th>Example</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>APP_ENV</td><td>production</td><td>Disables debug, enables secure cookies</td></tr>
+          <tr><td>APP_URL</td><td>https://pighealth.example.com</td><td>Public base URL</td></tr>
+          <tr><td>DB_*</td><td>MySQL credentials</td><td>db_pig_health database</td></tr>
+          <tr><td>ML_API_URL</td><td>http://127.0.0.1:8001</td><td>Internal only; not public DNS</td></tr>
+          <tr><td>FILESYSTEM_DISK</td><td>public or s3</td><td>Detection image storage</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Release Procedure</h2>
+      <ol>
+        <li>Pull latest code; <code>composer install --no-dev --optimize-autoloader</code></li>
+        <li><code>php artisan migrate --force</code></li>
+        <li><code>npm ci && npm run build</code></li>
+        <li><code>php artisan config:cache && php artisan route:cache && php artisan view:cache</code></li>
+        <li>Restart PHP-FPM and Uvicorn (systemd services recommended)</li>
+        <li>Smoke test: admin login, map load, sample detection via API</li>
+      </ol>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="05-ai-pipeline.html">← AI Pipeline</a> ·
+      <a href="07-workflows-diagrams.html">Next: Workflows →</a>
+    </footer>
+  </div>
+</body>
+</html>

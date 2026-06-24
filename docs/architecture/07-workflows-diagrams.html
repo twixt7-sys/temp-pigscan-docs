@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.7 — Workflows &amp; Diagrams</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html" class="active">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 7 · Workflows &amp; Diagram Sources</p>
+      <h1>System Workflows &amp; Diagram Index</h1>
+      <p class="lead">End-to-end workflows and machine-readable diagram sources. Render figures via the <a href="graph-viewer.html">Graph Viewer</a> (PIGHEALTH_GRAPHS) or export from JSON/DBML files.</p>
+    </header>
+
+    <section>
+      <h2>Farmer Workflow (PigHealthMobile)</h2>
+      <ol>
+        <li>Register via mobile app with barangay, contact, and avatar → profile status <code>pending</code></li>
+        <li>Wait for administrator profile approval → status <code>accepted</code></li>
+        <li>Login → obtain Sanctum bearer token</li>
+        <li>Create farms with GPS coordinates; register pigs with tag numbers</li>
+        <li>Open Scan tab → capture pig image → select farm (and optional pig)</li>
+        <li>POST image to <code>/api/v1/detections</code> → receive disease label and confidence</li>
+        <li>View detection history in Records tab; receive notifications for infectious results</li>
+        <li>Manage profile, security (2FA), and notification inbox</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Administrator Workflow (PigHealthWeb)</h2>
+      <ol>
+        <li>Login via web (Fortify session + optional 2FA)</li>
+        <li>Review pending farmer registrations → approve or reject with reason</li>
+        <li>Monitor dashboard KPIs and recent detections</li>
+        <li>Open GIS map → view farm markers and infectious disease heatmap; filter by barangay</li>
+        <li>Update detection statuses (pending → confirmed / monitored / dismissed)</li>
+        <li>Generate reports → export PDF or CSV by barangay, disease, date range</li>
+        <li>Manage farmers, farms, pigs, and admin user accounts</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Figure 3.1 — Disease Scan Sequence</h2>
+      <figure class="diagram">
+        <figcaption>Sequence: farmer capture → Laravel API → PigHealthMLAPI → persistence → notification</figcaption>
+        <div class="diagram-placeholder">
+          <span class="fig-id">Fig-3.1</span>
+          <p>Live rendering in <a href="graph-viewer.html">Graph Viewer</a></p>
+          <a href="graphs/sequence-scan-flow.json">sequence-scan-flow.json</a>
+        </div>
+        <details class="graph-source"><summary>JSON source</summary><pre id="json-seq"></pre></details>
+      </figure>
+      <h3>Sequence Steps</h3>
+      <table>
+        <thead><tr><th>#</th><th>From</th><th>To</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Farmer</td><td>Mobile</td><td>Capture image + select farm/pig</td></tr>
+          <tr><td>2</td><td>Mobile</td><td>Laravel</td><td>POST /api/v1/detections (multipart + Bearer token)</td></tr>
+          <tr><td>3</td><td>Laravel</td><td>ML API</td><td>POST /v1/predict (forward image bytes)</td></tr>
+          <tr><td>4</td><td>ML API</td><td>Laravel</td><td>JSON: disease, confidence, status</td></tr>
+          <tr><td>5</td><td>Laravel</td><td>Storage</td><td>Store image in public/detections/</td></tr>
+          <tr><td>6</td><td>Laravel</td><td>Database</td><td>INSERT detection record</td></tr>
+          <tr><td>7</td><td>Laravel</td><td>Mobile</td><td>201 Created + detection payload</td></tr>
+          <tr><td>8</td><td>Laravel</td><td>Database</td><td>INSERT notification (infectious cases)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Figure 3.2 — GIS Monitoring Data Flow</h2>
+      <figure class="diagram">
+        <figcaption>DFD: farm coordinates + detections → heatmap aggregation → Leaflet render</figcaption>
+        <div class="diagram-placeholder">
+          <span class="fig-id">Fig-3.2</span>
+          <a href="graphs/data-flow-gis.json">data-flow-gis.json</a>
+        </div>
+        <details class="graph-source"><summary>JSON source</summary><pre id="json-dfd"></pre></details>
+      </figure>
+      <h3>GIS Pipeline Stages</h3>
+      <ol>
+        <li>Source: <code>farms.latitude</code>, <code>farms.longitude</code>, <code>detections.disease</code></li>
+        <li>Filter infectious detections (asf, mange, swine_pox)</li>
+        <li>Join detection records with farm coordinates</li>
+        <li>Apply optional barangay filter from query parameter</li>
+        <li>Output marker array + heat points to <code>map/index.tsx</code> (Leaflet + heatmap layer)</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Complete Graph File Index</h2>
+      <table>
+        <thead><tr><th>Figure</th><th>File</th><th>Format</th><th>Viewer</th></tr></thead>
+        <tbody>
+          <tr><td>Fig-2.1</td><td><code>graphs/system-architecture.json</code></td><td>Directed graph</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-2.2</td><td><code>graphs/backend-layers.json</code></td><td>Component layers</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-2.3</td><td><code>graphs/ai-pipeline-component.json</code></td><td>Pipeline stages</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-2.4</td><td><code>graphs/deployment-topology.json</code></td><td>Deployment nodes</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-2.5</td><td><code>graphs/frontend-component.json</code></td><td>Dual-client arch</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-3.1</td><td><code>graphs/sequence-scan-flow.json</code></td><td>Sequence diagram</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-3.2</td><td><code>graphs/data-flow-gis.json</code></td><td>Data flow</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-3.3</td><td><code>graphs/rest-api-catalog.json</code></td><td>API catalog</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+          <tr><td>Fig-4.1</td><td><code>graphs/database-erd.dbml</code></td><td>ERD (DBML)</td><td><a href="graph-viewer.html">Graph Viewer</a></td></tr>
+        </tbody>
+      </table>
+      <p>Manifest: <code>assets/graph-manifest.js</code> exports <code>window.PIGHEALTH_GRAPHS</code> and <code>window.PIGHEALTH_DBML</code> for offline rendering.</p>
+    </section>
+
+    <section>
+      <h2>Chapter II Diagram Cross-Reference</h2>
+      <p>Embedded Mermaid diagrams for use case and DFD figures are in <a href="../chapter2/01-system-analysis.html">Chapter II — System Analysis</a>. JSON sources shared between chapter2/graphs/ and architecture/graphs/.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="06-deployment.html">← Deployment</a> ·
+      <a href="graph-viewer.html">Open Graph Viewer →</a> ·
+      <a href="../chapter2/index.html">Chapter II</a>
+    </footer>
+  </div>
+  <script>
+    fetch('graphs/sequence-scan-flow.json').then(r=>r.text()).then(t=>{document.getElementById('json-seq').textContent=t});
+    fetch('graphs/data-flow-gis.json').then(r=>r.text()).then(t=>{document.getElementById('json-dfd').textContent=t});
+  </script>
+</body>
+</html>

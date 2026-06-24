@@ -1,0 +1,22 @@
+Documentation
+
+- [x] docs/ tree aligned with sample-docs layout
+- [x] Chapter I introduction from capstone PDF
+- [x] Chapter II analysis, design, testing, maintenance
+- [x] Architecture HTML + graph JSON sources
+- [x] Project.json, database_schema.json, API_structure.json
+- [x] IEEE + UTAUT testing bootstrap scripts
+- [ ] Run php artisan test and refresh 03-system-testing.html with live pass/fail counts
+- [ ] ML model accuracy benchmark table (val/test set metrics)
+- [ ] Copy capstone PDF into docs/general/ or link only from PigHealthMLAPI/docs/
+- [ ] MAIN_DOCUMENT.docx integration (manual)
+
+ML / Training
+
+- [ ] 1,000+ images per disease class
+- [ ] Document final accuracy in 05-ai-pipeline.html
+
+Deployment
+
+- [ ] VPS production deploy
+- [ ] Expo EAS build for farmer APK

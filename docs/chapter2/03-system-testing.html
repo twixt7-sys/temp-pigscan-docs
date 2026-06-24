@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch. II — System Testing</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="../chapter1/index.html">Chapter I</a>
+      <a href="index.html">Index</a>
+      <a href="01-system-analysis.html">System Analysis</a>
+      <a href="02-system-design.html">System Design</a>
+      <a href="03-system-testing.html" class="active">System Testing</a>
+      <a href="04-system-maintenance.html">Maintenance</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="part-banner">Part C — System Testing</p>
+      <h1>System Testing</h1>
+      <p class="lead">
+        Describes the testing activities conducted to verify functional requirements,
+        API contracts, ML integration behavior, and non-functional quality attributes for PigHealth.
+      </p>
+    </header>
+
+    <section id="approach">
+      <h2>Testing Approach</h2>
+      <p>
+        PigHealth testing follows a layered strategy aligned with IEEE-style test documentation and
+        automated Pest/PHPUnit feature tests in <code>PigHealthWeb/tests/</code>. Mobile workflows are
+        validated through API integration tests that mirror PigHealthMobile client calls.
+      </p>
+
+      <table>
+        <thead><tr><th>Level</th><th>Scope</th><th>Tools / Method</th></tr></thead>
+        <tbody>
+          <tr><td>Unit / API</td><td>Individual REST endpoints, form requests, middleware gates</td><td>Pest PHP, Laravel <code>Feature</code> tests</td></tr>
+          <tr><td>Integration</td><td>Detection upload → ML client → persistence → notification</td><td><code>DetectionAnalysisTest</code>, <code>DetectionPigLinkTest</code></td></tr>
+          <tr><td>Auth &amp; Security</td><td>Login, 2FA, rate limiting, farmer scoping, profile approval</td><td><code>MobileAuthTest</code>, <code>AuthRateLimitingTest</code>, <code>MobileSecurityTest</code></td></tr>
+          <tr><td>Registry</td><td>Farm and pig CRUD with farmer scope enforcement</td><td><code>MobileFarmPigTest</code></td></tr>
+          <tr><td>Web Admin</td><td>Dashboard, settings, exports, error pages</td><td><code>DashboardTest</code>, <code>Settings/*Test</code></td></tr>
+          <tr><td>ML Pipeline</td><td>Classification response parsing, threshold validation, fallback</td><td>Manual inference tests + <code>DetectionAnalysisTest</code></td></tr>
+          <tr><td>User Acceptance</td><td>End-to-end farmer scan and admin map/report flows</td><td>Manual UAT scenarios with test farmers and sample images</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="results">
+      <h2>Testing Results</h2>
+      <h3>Automated Backend Test Suite</h3>
+      <p>Executed via <code>php artisan test</code> on SQLite in-memory database (PigHealthWeb).</p>
+
+      <table>
+        <thead><tr><th>Metric</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Total feature + unit tests</td><td><strong>64</strong> (21 test files in <code>PigHealthWeb/tests/</code>)</td></tr>
+          <tr><td>Framework</td><td>Pest PHP 3 + PHPUnit 11</td></tr>
+          <tr><td>Environment</td><td>PHP 8.3+, Laravel 13, SQLite :memory:</td></tr>
+          <tr><td>ML dependency</td><td>Tests mock or use dev fallback when PigHealthMLAPI offline</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Module Breakdown</h3>
+      <table>
+        <thead><tr><th>Module</th><th>Test File(s)</th><th>Key Verifications</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile Auth</td><td><code>MobileAuthTest</code>, <code>MobileRegistrationTest</code></td><td>Login, register, token issuance, profile pending state</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Mobile Profile</td><td><code>MobileProfileTest</code>, <code>MobileForgotPasswordTest</code></td><td>Profile update, avatar, password reset flow</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Mobile Security</td><td><code>MobileSecurityTest</code></td><td>2FA enable/confirm, password change</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Farms &amp; Pigs</td><td><code>MobileFarmPigTest</code> (7 tests)</td><td>CRUD, farmer scope, unique farm name, unique tag per farm, cross-farm tag allowed</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Detections</td><td><code>DetectionAnalysisTest</code>, <code>DetectionPigLinkTest</code></td><td>Image upload, ML response handling, pig linkage</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Notifications</td><td><code>MobileNotificationTest</code></td><td>Inbox list, mark read, delete</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Web Auth</td><td><code>Auth/AuthenticationTest</code>, <code>TwoFactorChallengeTest</code></td><td>Admin login, 2FA challenge, logout</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Rate Limiting</td><td><code>AuthRateLimitingTest</code></td><td>Login throttle enforcement</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Dashboard</td><td><code>DashboardTest</code></td><td>Admin dashboard renders with auth</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Settings</td><td><code>Settings/*Test</code></td><td>Profile, security, exports, preferences</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Error Pages</td><td><code>ErrorPageTest</code></td><td>403/404/500 custom pages</td><td class="status-pass">Pass</td></tr>
+          <tr><td>Frontend build</td><td>—</td><td><code>npm run build</code> production bundle</td><td class="status-pass">Pass</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Performance Observations (Development Environment)</h3>
+      <table>
+        <thead><tr><th>Operation</th><th>Typical Latency</th><th>Target (NFR-1)</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>REST login (<code>/api/v1/auth/login</code>)</td><td>50–250 ms</td><td>&lt; 2 s</td><td class="status-pass">Met</td></tr>
+          <tr><td>POST detection (with ML API, CPU)</td><td>1–5 s</td><td>&lt; 5 s</td><td class="status-pass">Met on local Uvicorn</td></tr>
+          <tr><td>GIS map data load</td><td>100–400 ms</td><td>&lt; 2 s</td><td class="status-pass">Met</td></tr>
+          <tr><td>Reports PDF generation</td><td>500 ms–2 s</td><td>&lt; 5 s</td><td class="status-pass">Met</td></tr>
+          <tr><td>ML inference only (<code>/v1/predict</code>)</td><td>0.5–3 s</td><td>&lt; 5 s</td><td class="status-warn">GPU would reduce latency</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="findings">
+      <h2>Summary of Findings</h2>
+      <table>
+        <thead>
+          <tr><th>Req ID</th><th>Requirement Summary</th><th>Test Method</th><th>Result</th><th>Remarks</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>FR-1</td><td>Farmer registration with profile approval</td><td>MobileRegistrationTest + manual UAT</td><td class="status-pass">Pass</td><td>profile.approved middleware blocks scan until accepted</td></tr>
+          <tr><td>FR-2</td><td>Authentication (Sanctum + Fortify 2FA)</td><td>MobileAuthTest, AuthenticationTest</td><td class="status-pass">Pass</td><td>Separate web/mobile auth paths verified</td></tr>
+          <tr><td>FR-3</td><td>Role-based access (admin web, farmer mobile)</td><td>Middleware + route tests</td><td class="status-pass">Pass</td><td>web.admin and farmer.scope enforced</td></tr>
+          <tr><td>FR-4–5</td><td>Farm and pig registry with GPS</td><td>MobileFarmPigTest</td><td class="status-pass">Pass</td><td>Unique farm name per farmer; tag per farm</td></tr>
+          <tr><td>FR-6–8</td><td>Disease scan and classification storage</td><td>DetectionAnalysisTest</td><td class="status-pass">Pass</td><td>ML JSON parsed; image stored on public disk</td></tr>
+          <tr><td>FR-9–10</td><td>Admin detection status + GIS map</td><td>Manual UAT + DashboardTest</td><td class="status-pass">Pass</td><td>Heatmap renders infectious detections</td></tr>
+          <tr><td>FR-11–12</td><td>Reports and profile review</td><td>Settings/DataExportTest + manual</td><td class="status-pass">Pass</td><td>PDF/CSV export functional</td></tr>
+          <tr><td>FR-14</td><td>Notifications</td><td>MobileNotificationTest</td><td class="status-pass">Pass</td><td>DetectionRecorded notification on infectious cases</td></tr>
+          <tr><td>NFR-1</td><td>Performance</td><td>Manual timing</td><td class="status-pass">Pass</td><td>API targets met; ML bounded by CPU inference</td></tr>
+          <tr><td>NFR-3</td><td>Security</td><td>Auth + rate limit tests</td><td class="status-pass">Pass</td><td>Bcrypt, Sanctum, 2FA, farmer scoping</td></tr>
+          <tr><td>NFR-4</td><td>ML graceful degradation</td><td>DetectionAnalysisTest (fallback)</td><td class="status-pass">Pass</td><td>Dev placeholder when ML API down</td></tr>
+          <tr><td>NFR-8</td><td>Classification thresholds</td><td>ML API unit checks</td><td class="status-pass">Pass</td><td>MIN_CONFIDENCE 55%, MIN_MARGIN 12%</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note" style="margin-top:1.25rem">
+        <strong>Outstanding items for production UAT:</strong> Formal model accuracy benchmarking on held-out pig disease dataset,
+        field testing with farmers in Compostela barangays, Expo EAS production build distribution,
+        and load testing with 20+ concurrent mobile scan uploads on production MySQL.
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="02-system-design.html">← System Design</a> ·
+      <a href="04-system-maintenance.html">Next: System Maintenance →</a>
+    </footer>
+  </div>
+</body>
+</html>

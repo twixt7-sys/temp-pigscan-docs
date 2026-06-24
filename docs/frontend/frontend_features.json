@@ -1,0 +1,100 @@
+{
+  "frontend_web": {
+    "name": "PigHealthWeb UI",
+    "framework": "React 19 + Inertia.js v3",
+    "language": "TypeScript",
+    "build": "Vite 8",
+    "styling": "Tailwind CSS 4",
+    "path": "PigHealthWeb/resources/js/"
+  },
+  "frontend_mobile": {
+    "name": "PigHealthMobile",
+    "framework": "Expo SDK 54 + expo-router",
+    "language": "TypeScript",
+    "path": "PigHealthMobile/src/"
+  },
+  "web_core_layer": [
+    "Inertia app bootstrap (app.tsx)",
+    "Wayfinder route helpers",
+    "Shared layout (enterprise shell)",
+    "Theme / appearance provider",
+    "Type definitions"
+  ],
+  "web_feature_modules": {
+    "dashboard": {
+      "description": "Admin KPIs, disease breakdown, recent scans",
+      "pages": ["pages/dashboard.tsx"],
+      "status": "implemented"
+    },
+    "detections": {
+      "description": "Scan upload, history, detail, status update",
+      "pages": ["pages/detections/index.tsx", "create.tsx", "show.tsx"],
+      "status": "implemented"
+    },
+    "registry": {
+      "description": "Farmers, farms, pigs CRUD",
+      "pages": ["pages/farmers/", "pages/farms/", "pages/pigs/"],
+      "status": "implemented"
+    },
+    "gis": {
+      "description": "Leaflet map with markers and heatmap",
+      "pages": ["pages/map/index.tsx"],
+      "libraries": ["leaflet", "react-leaflet"],
+      "status": "implemented"
+    },
+    "reports": {
+      "description": "Disease/status reports with PDF and CSV export",
+      "pages": ["pages/reports/index.tsx"],
+      "status": "implemented"
+    },
+    "administration": {
+      "description": "Users, profile reviews, notifications",
+      "pages": ["pages/users/", "pages/profile-reviews/", "notifications"],
+      "status": "implemented"
+    },
+    "settings": {
+      "description": "Profile, security, 2FA, appearance, preferences, system",
+      "pages": ["pages/settings/"],
+      "status": "implemented"
+    },
+    "auth": {
+      "description": "Admin login, forgot password, 2FA challenge",
+      "pages": ["pages/auth/"],
+      "status": "implemented"
+    }
+  },
+  "mobile_feature_modules": {
+    "home": { "screen": "index.tsx", "features": ["dashboard metrics", "quick actions", "recent scans"] },
+    "scan": { "screen": "scan.tsx", "features": ["expo-camera capture", "farm/pig picker", "ML result display"] },
+    "records": { "screen": "records.tsx", "features": ["paginated history", "detail modal"] },
+    "farms": { "screen": "farms.tsx", "features": ["list/create/edit", "expo-location GPS"] },
+    "pigs": { "screen": "pigs.tsx", "features": ["per-farm pig registry"] },
+    "notifications": { "screen": "notifications.tsx", "features": ["inbox", "mark read", "badge count"] },
+    "profile": { "screen": "profile.tsx", "features": ["edit profile", "avatar", "2FA", "theme", "logout"] },
+    "auth": { "component": "auth-screen.tsx", "features": ["login", "register", "forgot password", "2FA"] }
+  },
+  "scan_flow": [
+    "Farmer opens Scan tab",
+    "Select farm and optional pig",
+    "Capture image with camera or pick from gallery",
+    "POST /api/v1/detections with multipart image",
+    "Display disease label, confidence, and status",
+    "Infectious cases trigger notification"
+  ],
+  "gis_flow": [
+    "Admin opens Map page",
+    "Laravel aggregates farms with coordinates",
+    "Infectious detections weighted for heatmap",
+    "Leaflet renders markers + heat layer",
+    "Optional barangay filter"
+  ],
+  "ui_components": [
+    "Data tables with pagination and search",
+    "Form sheets and modals",
+    "Disease status badges",
+    "Enterprise sidebar navigation",
+    "Dark mode toggle"
+  ],
+  "responsive_design": "Web: desktop-first admin layout. Mobile: tab navigation with expandable menu.",
+  "accessibility": "Semantic HTML, form labels, keyboard navigation on web admin."
+}

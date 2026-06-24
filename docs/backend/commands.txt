@@ -1,0 +1,115 @@
+# PigHealthWeb — Development & Operations Commands
+
+## Initial setup
+
+```bash
+cd PigHealthWeb
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+```
+
+## Development servers
+
+```bash
+# Terminal 1 — Laravel
+php artisan serve
+
+# Terminal 2 — Vite HMR
+npm run dev
+
+# Terminal 3 — Queue (optional)
+php artisan queue:listen
+
+# All-in-one (composer script)
+composer dev
+```
+
+## ML API (separate project)
+
+```bash
+cd ../PigHealthMLAPI
+python -m venv venv
+venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+```
+
+Set in `PigHealthWeb/.env`:
+```env
+ML_API_URL=http://127.0.0.1:8001
+ML_API_TIMEOUT=15
+ML_MIN_CONFIDENCE=55
+```
+
+## Mobile
+
+```bash
+cd ../PigHealthMobile
+npm install
+npm start
+# Set EXPO_PUBLIC_API_URL to LAN IP of Laravel host
+```
+
+## Testing
+
+```bash
+cd PigHealthWeb
+php artisan test                    # Pest/PHPUnit
+php artisan test --filter=Detection
+./vendor/bin/pint                   # Code style
+npm run types:check                 # TypeScript
+```
+
+## Database
+
+```bash
+php artisan migrate
+php artisan migrate:fresh --seed
+php artisan db:seed
+```
+
+## Storage
+
+```bash
+php artisan storage:link
+```
+
+## Production build
+
+```bash
+npm run build
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+## ML training
+
+```bash
+cd ../PigHealthMLAPI
+python scripts/prepare_dataset.py
+python scripts/train.py
+python scripts/train_detector.py
+```
+
+## Documentation
+
+```bash
+# Regenerate graph manifest after editing architecture/graphs/*.json
+cd ../docs/architecture
+regenerate-graph-manifest.cmd
+
+# Generate IEEE test JSON
+python ../testing/testing(IEEE)/scripts/bootstrap_pighealth_content.py
+```
+
+## Health checks
+
+| Service | Command / URL |
+|---------|----------------|
+| Laravel | `curl http://127.0.0.1:8000/up` |
+| ML API | `curl http://127.0.0.1:8001/` |
+| Routes | `php artisan route:list` |

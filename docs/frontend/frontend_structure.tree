@@ -1,0 +1,106 @@
+PigHealthWeb/resources/js/
+│
+├── app.tsx                             # Inertia bootstrap
+├── config/
+│   └── app-navigation.ts               # Sidebar: Overview, Registry, Insights, Admin
+├── pages/
+│   ├── dashboard.tsx
+│   ├── auth/
+│   │   ├── login.tsx
+│   │   ├── forgot-password.tsx
+│   │   ├── reset-password.tsx
+│   │   └── two-factor-challenge.tsx
+│   ├── detections/
+│   │   ├── index.tsx
+│   │   ├── create.tsx
+│   │   └── show.tsx
+│   ├── farmers/
+│   │   ├── index.tsx
+│   │   ├── form.tsx
+│   │   └── show.tsx
+│   ├── farms/
+│   │   ├── index.tsx
+│   │   ├── form.tsx
+│   │   └── show.tsx
+│   ├── pigs/
+│   │   ├── index.tsx
+│   │   ├── form.tsx
+│   │   └── show.tsx
+│   ├── map/
+│   │   └── index.tsx                   # Leaflet GIS + heatmap
+│   ├── reports/
+│   │   └── index.tsx
+│   ├── profile-reviews/
+│   │   └── index.tsx
+│   ├── users/
+│   │   ├── index.tsx
+│   │   └── form.tsx
+│   ├── settings/
+│   │   ├── profile.tsx
+│   │   ├── security.tsx
+│   │   ├── appearance.tsx
+│   │   ├── preferences.tsx
+│   │   ├── reports.tsx
+│   │   └── system.tsx                  # ML API status
+│   └── errors/
+│       └── show.tsx
+├── components/
+│   ├── app-shell.tsx, app-sidebar.tsx, app-top-nav.tsx
+│   ├── pig-health/                     # Domain components
+│   │   ├── disease-badge.tsx
+│   │   ├── disease-filter-dropdown.tsx
+│   │   ├── farm-location-map-dialog.tsx
+│   │   ├── report-filters-bar.tsx
+│   │   ├── report-preview-dialog.tsx
+│   │   ├── scan-result-disclaimer.tsx
+│   │   ├── stat-card.tsx
+│   │   ├── status-badge.tsx
+│   │   └── analytics-drill-down-dialog.tsx
+│   ├── auth/, errors/, illustrations/, settings/, ui/
+│   └── notification-bell.tsx, manage-two-factor.tsx
+├── hooks/
+├── lib/
+└── types/
+
+PigHealthMobile/src/
+│
+├── app/                                # expo-router screens
+│   ├── _layout.tsx                     # Auth gate, profile pending/rejected, tabs
+│   ├── index.tsx                       # Home dashboard
+│   ├── scan.tsx                        # Camera capture → ML scan
+│   ├── records.tsx                     # Detection history
+│   ├── farms.tsx
+│   ├── pigs.tsx
+│   ├── notifications.tsx
+│   └── profile.tsx
+├── components/
+│   ├── app-tabs.tsx                    # Primary: Home, Scan, Records; menu: Farms, Pigs, Alerts, Profile
+│   ├── auth-screen.tsx
+│   ├── add-farm-sheet.tsx
+│   ├── add-pig-sheet.tsx
+│   ├── barangay-picker.tsx
+│   ├── detection-detail-modal.tsx
+│   ├── disease-badge.tsx
+│   ├── profile-status-screen.tsx
+│   ├── scan-result-disclaimer.tsx
+│   └── ui/                             # button, card, form-sheet, search-picker, stat-card, ...
+├── contexts/
+│   ├── auth-context.tsx                # Sanctum token, login/register/2FA
+│   ├── appearance-context.tsx
+│   └── app-sync-context.tsx
+├── constants/
+│   ├── api.ts                          # Base URL resolution
+│   ├── brand.ts
+│   ├── theme.ts
+│   └── scan-disclaimer.ts
+├── hooks/
+│   ├── use-paginated-list.ts
+│   ├── use-focus-polling.ts
+│   ├── use-location.ts                 # GPS for farms
+│   └── use-theme.ts
+├── lib/
+│   ├── api.ts                          # Full /api/v1 REST client
+│   ├── media.ts                        # Camera / image picker helpers
+│   └── time.ts
+└── types/
+    └── pig-health.ts                   # Shared TS types aligned with API

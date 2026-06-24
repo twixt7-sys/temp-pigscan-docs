@@ -1,0 +1,302 @@
+{
+  "project": {
+    "title": "PigHealth",
+    "full_title": "PigHealth: A Computer Vision and GIS-Based Pig Disease Detection and Farm Monitoring",
+    "type": "Capstone Project",
+    "date_started": "2025-09",
+    "institution": {
+      "name": "Legacy College of Compostela",
+      "department": "Institute of Information Technology",
+      "location": "Dagohoy Street, Poblacion, Compostela, Davao de Oro, Philippines"
+    },
+    "team": [
+      "Sherwin S. Balilaon",
+      "Sherwin C. Labe",
+      "Mark Noriel S. Pregua"
+    ]
+  },
+
+  "vision": {
+    "problem_statement": "Pig farmers in Compostela, Davao de Oro rely on manual observation to detect diseases such as African Swine Fever, mange, and swine pox. Symptoms are often noticed late, there is no centralized health record system, and farm-level disease tracking across barangays is fragmented.",
+    "solution": "A mobile and web-based system that uses computer vision to classify pig diseases from images and GIS mapping to visualize farm locations, disease markers, and outbreak heatmaps for faster detection and monitoring.",
+    "core_goal": "Enable early disease detection, organized farm and livestock records, and spatial visualization of disease occurrences to support informed farm management decisions."
+  },
+
+  "objectives": {
+    "general": "Develop PigHealth, a mobile and web-based system that utilizes computer vision to detect selected pig diseases and GIS technology to monitor and visualize farm conditions.",
+    "specific": [
+      "Capture and manage pig images, farmer profiles, and farm data through the system",
+      "Analyze pig images using computer vision to detect ASF, mange, and swine pox",
+      "Map farm locations and link them with detected disease cases using GIS",
+      "Visualize disease occurrences through mapping and heatmap representation",
+      "Generate reports and summaries based on collected data and detection results",
+      "Provide role-based access for administrators (web) and farmers (mobile)",
+      "Support profile review workflow for self-registered farmer accounts"
+    ]
+  },
+
+  "system_scope": {
+    "included": [
+      "Web-based admin dashboard (Laravel + Inertia/React)",
+      "Mobile field application (Expo/React Native) for farmers",
+      "REST API with Sanctum token authentication and 2FA",
+      "Farm, pig, and farmer registry with GPS coordinates",
+      "Disease scan upload and ML classification pipeline",
+      "GIS map with markers and heatmap for infectious cases",
+      "Reports, CSV/PDF export, and notification alerts",
+      "FastAPI ML inference service (YOLOv8 classification)"
+    ],
+    "excluded": [
+      "Laboratory or blood-test diagnosis",
+      "Diseases beyond ASF, mange, swine pox, and healthy classification",
+      "National livestock ERP or government SIS integration",
+      "Offline-first ML inference without network connectivity",
+      "Clinical veterinary certification without human review"
+    ],
+    "target_users": [
+      "System administrators / agricultural technicians",
+      "Pig farmers (mobile app)",
+      "Agricultural stakeholders in Compostela, Davao de Oro"
+    ],
+    "environment": "Small to medium pig farms in Compostela, Davao de Oro with smartphone or web access"
+  },
+
+  "implementation_status": {
+    "frontend_web": {
+      "status": "Implemented",
+      "framework": "React 19 with Inertia.js v3",
+      "language": "TypeScript",
+      "architecture": "Laravel Inertia pages with shared UI components",
+      "features_implemented": [
+        "Admin dashboard with KPIs and recent detections",
+        "Farmer, farm, pig, and detection CRUD",
+        "GIS map (Leaflet) with heatmap and markers",
+        "Reports with barangay filters, PDF and CSV export",
+        "Profile review workflow for farmer registration",
+        "User management with soft delete",
+        "Settings: profile, security, 2FA, appearance, preferences"
+      ],
+      "features_pending": [
+        "Real-time broadcast notifications via Reverb (infrastructure present)",
+        "Production deployment hardening documentation"
+      ]
+    },
+    "frontend_mobile": {
+      "status": "Implemented",
+      "framework": "Expo SDK 54, expo-router",
+      "language": "TypeScript",
+      "architecture": "Tab-based navigation with auth context",
+      "features_implemented": [
+        "Login, register, forgot password, 2FA challenge",
+        "Home dashboard, camera scan, detection records",
+        "Farm and pig management with GPS",
+        "Notifications inbox",
+        "Profile edit, avatar, theme, security"
+      ],
+      "features_pending": [
+        "Offline scan queue when API unreachable",
+        "EAS production build distribution"
+      ]
+    },
+    "backend": {
+      "status": "Implemented",
+      "framework": "Laravel 13",
+      "language": "PHP 8.3+",
+      "architecture": "Repository → Service → Controller with Sanctum API and Fortify web auth",
+      "features_implemented": [
+        "REST API /api/v1 for mobile farmers",
+        "Inertia web routes for admin",
+        "Farmer data scoping middleware",
+        "Profile approval gate for new farmers",
+        "ML integration via DiseaseClassifier service",
+        "Detection notifications and exports"
+      ],
+      "features_pending": [
+        "PostGIS extension for advanced spatial queries (optional)",
+        "Queue workers for async ML batch processing"
+      ]
+    },
+    "database": {
+      "status": "Implemented",
+      "type": "MySQL (production) / SQLite (development)",
+      "naming_convention": "snake_case",
+      "id_strategy": "Auto-increment bigint"
+    },
+    "ai_module": {
+      "status": "Implemented (training ongoing)",
+      "description": "FastAPI service with YOLOv8 classification and optional pig detector gating",
+      "models": ["YOLOv8s-cls (best-cls.pt)", "YOLOv8 detection (pig-detect.pt)", "YOLOv8n COCO negative gate"],
+      "capabilities": [
+        "Multi-class disease classification (asf, mange, swine_pox, healthy)",
+        "Pig-first detection gating",
+        "COCO negative gate for non-pig images",
+        "Confidence and margin validation thresholds"
+      ]
+    }
+  },
+
+  "architecture": {
+    "backend": {
+      "framework": "Laravel 13",
+      "language": "PHP",
+      "layers": [
+        "Http (Controllers, Middleware, Requests)",
+        "Services (business logic, ML client)",
+        "Repositories (Eloquent data access)",
+        "Models (User, Farmer, Farm, Pig, Detection)",
+        "Notifications"
+      ],
+      "api": "REST JSON /api/v1",
+      "responsibilities": [
+        "Authentication and authorization",
+        "Farm and livestock registry",
+        "Detection orchestration and storage",
+        "GIS data aggregation for map and reports",
+        "Admin profile review and user management"
+      ]
+    },
+    "frontend_web": {
+      "framework": "React 19 + Inertia.js",
+      "language": "TypeScript",
+      "layout": "Enterprise admin shell with sidebar navigation",
+      "pages": [
+        "Dashboard",
+        "Detections",
+        "Farmers / Farms / Pigs",
+        "GIS Map",
+        "Reports",
+        "Profile Reviews",
+        "Users",
+        "Settings"
+      ]
+    },
+    "frontend_mobile": {
+      "framework": "Expo / React Native",
+      "language": "TypeScript",
+      "tabs": ["Home", "Scan", "Records", "Farms", "Pigs", "Alerts", "Profile"]
+    },
+    "ml_api": {
+      "framework": "FastAPI",
+      "language": "Python 3.10+",
+      "entry": "PigHealthMLAPI/main.py",
+      "endpoint": "POST /v1/predict"
+    },
+    "communication": {
+      "rest": "Mobile and web clients → Laravel API; Laravel → ML API HTTP",
+      "websocket": "Laravel Reverb configured (optional real-time notifications)"
+    }
+  },
+
+  "feature_modules": {
+    "auth": {
+      "description": "Fortify (web admin) and Sanctum (mobile API) authentication with 2FA",
+      "web": ["login", "2FA challenge", "password reset"],
+      "api": ["login", "register", "logout", "me", "two-factor-challenge"]
+    },
+    "registry": {
+      "description": "Farmer, farm, and pig records with barangay and GPS",
+      "web": ["farmers CRUD", "farms CRUD", "pigs CRUD"],
+      "api": ["farms", "pigs", "profile"]
+    },
+    "detections": {
+      "description": "Image upload, ML classification, history and status workflow",
+      "web": ["detection index/create/show", "status update"],
+      "api": ["POST /detections", "GET /detections"]
+    },
+    "gis": {
+      "description": "Farm location mapping and disease heatmap visualization",
+      "web": ["map page", "analytics drill-down"],
+      "api": ["coordinates on farms/farmers"]
+    },
+    "reports": {
+      "description": "Disease and status breakdowns with export",
+      "web": ["reports index", "PDF", "CSV", "data export"],
+      "api": ["dashboard metrics"]
+    },
+    "notifications": {
+      "description": "In-app alerts for detections and profile review events",
+      "web": ["notification inbox"],
+      "api": ["notifications CRUD read state"]
+    },
+    "profile_review": {
+      "description": "Admin approval of self-registered farmer accounts",
+      "web": ["profile-reviews index", "approve", "reject"],
+      "api": ["profile.approved middleware gate"]
+    }
+  },
+
+  "disease_classes": [
+    { "slug": "asf", "label": "African Swine Fever", "infectious": true },
+    { "slug": "mange", "label": "Mange", "infectious": true },
+    { "slug": "swine_pox", "label": "Swine Pox", "infectious": true },
+    { "slug": "healthy", "label": "Healthy", "infectious": false }
+  ],
+
+  "api_design": {
+    "note": "Full catalog in docs/backend/API_structure.json and docs/architecture/graphs/rest-api-catalog.json",
+    "authentication": {
+      "base": "/api/v1/auth",
+      "endpoints": [
+        {"path": "/login", "method": "POST", "description": "Sanctum token or 2FA challenge"},
+        {"path": "/register", "method": "POST", "description": "Farmer self-registration"},
+        {"path": "/logout", "method": "POST", "description": "Revoke token"}
+      ]
+    },
+    "detections": {
+      "base": "/api/v1",
+      "endpoints": [
+        {"path": "/detections", "method": "POST", "description": "Multipart image → ML → store"},
+        {"path": "/detections", "method": "GET", "description": "Paginated history"},
+        {"path": "/detections/{id}", "method": "GET", "description": "Detail"}
+      ]
+    },
+    "registry": {
+      "base": "/api/v1",
+      "endpoints": [
+        {"path": "/farms", "method": "GET|POST|PATCH", "description": "Farm CRUD with GPS"},
+        {"path": "/pigs", "method": "GET|POST|PATCH", "description": "Pig CRUD per farm"}
+      ]
+    },
+    "ml_inference": {
+      "base": "PigHealthMLAPI",
+      "endpoints": [
+        {"path": "/v1/predict", "method": "POST", "description": "YOLOv8 classification"}
+      ]
+    }
+  },
+
+  "database_schema": {
+    "type": "MySQL / SQLite",
+    "tables": {
+      "users": ["id", "name", "email", "role", "farmer_id", "profile_status", "preferences", "avatar_path", "two_factor_*"],
+      "farmers": ["id", "name", "contact_number", "barangay", "address", "latitude", "longitude"],
+      "farms": ["id", "farmer_id", "name", "barangay", "latitude", "longitude"],
+      "pigs": ["id", "farm_id", "tag_number", "breed", "sex", "birth_date"],
+      "detections": ["id", "farm_id", "pig_id", "image_path", "disease", "confidence", "status", "detected_at"]
+    }
+  },
+
+  "frontend_features": {
+    "web_pages": 29,
+    "mobile_screens": 7,
+    "web_navigation": ["Dashboard", "Detections", "Farmers", "Farms", "Pigs", "Map", "Reports", "Profile Reviews", "Users", "Settings"],
+    "mobile_tabs": ["Home", "Scan", "Records", "Farms", "Pigs", "Alerts", "Profile"]
+  },
+
+  "test_suite": {
+    "framework": "Pest PHP 3",
+    "files": 21,
+    "cases": 64,
+    "path": "PigHealthWeb/tests/"
+  },
+
+  "workflow_summary": [
+    "Farmer registers via mobile app and awaits admin profile approval",
+    "Farmer creates farms with GPS and registers pigs with tag numbers",
+    "Farmer captures pig image in Scan tab; image sent to Laravel API",
+    "Laravel forwards image to PigHealthMLAPI for classification",
+    "Detection record stored with disease, confidence, farm/pig linkage",
+    "Admin monitors map heatmap, reviews pending infectious cases, exports reports",
+    "Notifications alert farmers and admins of new detections"
+  ]
+}

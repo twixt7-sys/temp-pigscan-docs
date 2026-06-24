@@ -1,0 +1,87 @@
+{
+  "api": {
+    "authentication": {
+      "base": "/api/v1/auth",
+      "endpoints": [
+        { "path": "/barangays", "method": "GET", "description": "List barangays for registration", "auth": false },
+        { "path": "/login", "method": "POST", "description": "Login; returns Sanctum token or 2FA challenge", "auth": false },
+        { "path": "/two-factor-challenge", "method": "POST", "description": "Complete 2FA login", "auth": false },
+        { "path": "/register", "method": "POST", "description": "Farmer self-registration with avatar", "auth": false },
+        { "path": "/forgot-password", "method": "POST", "description": "Request password reset email", "auth": false },
+        { "path": "/logout", "method": "POST", "description": "Revoke current token", "auth": "sanctum" },
+        { "path": "/me", "method": "GET", "description": "Current user summary", "auth": "sanctum" }
+      ]
+    },
+    "profile": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/profile", "method": "GET", "description": "Full profile with farmer and farms", "auth": "sanctum" },
+        { "path": "/profile", "method": "PATCH", "description": "Update profile fields", "auth": "sanctum" },
+        { "path": "/profile/avatar", "method": "POST", "description": "Upload avatar", "auth": "sanctum" },
+        { "path": "/profile/scan-farm", "method": "GET", "description": "Default farm for scanning", "auth": "farmer+approved" }
+      ]
+    },
+    "dashboard": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/dashboard", "method": "GET", "description": "Dashboard metrics and recent detections", "auth": "farmer+approved" }
+      ]
+    },
+    "farms": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/farms", "method": "GET", "description": "Paginated farm list", "auth": "farmer+approved" },
+        { "path": "/farms", "method": "POST", "description": "Create farm with GPS", "auth": "farmer+approved" },
+        { "path": "/farms/{id}", "method": "PATCH", "description": "Update farm", "auth": "farmer+approved" },
+        { "path": "/farms/suggestions", "method": "GET", "description": "Autocomplete search", "auth": "farmer+approved" }
+      ]
+    },
+    "pigs": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/pigs", "method": "GET", "description": "Paginated pig list", "auth": "farmer+approved" },
+        { "path": "/pigs", "method": "POST", "description": "Create pig", "auth": "farmer+approved" },
+        { "path": "/pigs/{id}", "method": "PATCH", "description": "Update pig", "auth": "farmer+approved" },
+        { "path": "/pigs/suggestions", "method": "GET", "description": "Autocomplete (farm_id required)", "auth": "farmer+approved" }
+      ]
+    },
+    "detections": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/detections", "method": "GET", "description": "Paginated detection history", "auth": "farmer+approved" },
+        { "path": "/detections/{id}", "method": "GET", "description": "Detection detail", "auth": "farmer+approved" },
+        { "path": "/detections", "method": "POST", "description": "Upload image, ML classify, store record", "auth": "farmer+approved", "body": "multipart: image, farm_id, pig_id (optional)" }
+      ]
+    },
+    "notifications": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/notifications", "method": "GET", "description": "Inbox with unread count", "auth": "farmer+approved" },
+        { "path": "/notifications/read-all", "method": "POST", "description": "Mark all read", "auth": "farmer+approved" },
+        { "path": "/notifications/all", "method": "DELETE", "description": "Delete all", "auth": "farmer+approved" },
+        { "path": "/notifications/{id}/read", "method": "POST", "description": "Mark one read", "auth": "farmer+approved" },
+        { "path": "/notifications/{id}", "method": "DELETE", "description": "Delete one", "auth": "farmer+approved" }
+      ]
+    },
+    "security": {
+      "base": "/api/v1",
+      "endpoints": [
+        { "path": "/security", "method": "GET", "description": "2FA and session status", "auth": "farmer+approved" },
+        { "path": "/security/password", "method": "PUT", "description": "Change password", "auth": "farmer+approved" },
+        { "path": "/security/two-factor/enable", "method": "POST", "description": "Start 2FA setup", "auth": "farmer+approved" },
+        { "path": "/security/two-factor/setup", "method": "GET", "description": "QR / secret", "auth": "farmer+approved" },
+        { "path": "/security/two-factor/confirm", "method": "POST", "description": "Confirm TOTP", "auth": "farmer+approved" },
+        { "path": "/security/two-factor/recovery-codes", "method": "GET", "description": "List recovery codes", "auth": "farmer+approved" },
+        { "path": "/security/two-factor/recovery-codes", "method": "POST", "description": "Regenerate codes", "auth": "farmer+approved" },
+        { "path": "/security/two-factor", "method": "DELETE", "description": "Disable 2FA", "auth": "farmer+approved" }
+      ]
+    },
+    "ml_inference": {
+      "base": "PigHealthMLAPI",
+      "endpoints": [
+        { "path": "/", "method": "GET", "description": "Health check with model info", "auth": false },
+        { "path": "/v1/predict", "method": "POST", "description": "Image classification", "auth": false, "body": "multipart file field" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "diagram_id": "Fig-2.4",
+  "title": "Deployment Topology",
+  "section": "2.1.4",
+  "format": "deployment_topology",
+  "environments": {
+    "development": {
+      "description": "Local Windows/Linux dev with separate terminals for Laravel, Vite, ML API, and Expo",
+      "services": [
+        { "name": "php artisan serve", "port": 8000, "role": "Laravel web + API" },
+        { "name": "npm run dev", "port": 5173, "role": "Vite HMR for Inertia" },
+        { "name": "uvicorn main:app", "port": 8001, "role": "PigHealthMLAPI (ML_API_URL)" },
+        { "name": "expo start", "port": 8081, "role": "Mobile dev server" },
+        { "name": "SQLite or XAMPP MySQL", "port": 3306, "role": "Database" }
+      ]
+    },
+    "production": {
+      "description": "Recommended multi-service deployment with TLS edge proxy",
+      "services": [
+        { "name": "Nginx", "port": 443, "role": "TLS, static assets, PHP-FPM proxy" },
+        { "name": "PHP-FPM + Laravel", "port": 9000, "role": "Web + REST API" },
+        { "name": "Uvicorn (ML)", "port": 8001, "role": "Internal ML inference only" },
+        { "name": "MySQL 8", "port": 3306, "role": "db_pig_health" },
+        { "name": "Redis (optional)", "port": 6379, "role": "Queue, cache, Reverb" },
+        { "name": "Expo EAS Build", "role": "Mobile APK/IPA distribution" }
+      ]
+    }
+  },
+  "nodes": [
+    { "id": "admin_pc", "label": "Admin Browser", "tier": "client" },
+    { "id": "farmer_phone", "label": "Farmer Smartphone", "tier": "client" },
+    { "id": "nginx", "label": "Nginx", "tier": "edge" },
+    { "id": "laravel", "label": "Laravel (PHP-FPM)", "tier": "compute" },
+    { "id": "ml_api", "label": "PigHealthMLAPI", "tier": "compute" },
+    { "id": "mysql", "label": "MySQL", "tier": "database" },
+    { "id": "storage", "label": "storage/app/public", "tier": "storage" }
+  ],
+  "edges": [
+    { "from": "admin_pc", "to": "nginx", "protocol": "HTTPS" },
+    { "from": "farmer_phone", "to": "nginx", "protocol": "HTTPS /api/v1" },
+    { "from": "nginx", "to": "laravel", "protocol": "FastCGI" },
+    { "from": "laravel", "to": "ml_api", "protocol": "HTTP internal" },
+    { "from": "laravel", "to": "mysql", "protocol": "TCP 3306" },
+    { "from": "laravel", "to": "storage", "protocol": "filesystem" }
+  ],
+  "cloud_options_within_scope": [
+    "VPS (DigitalOcean, Linode, AWS EC2)",
+    "Managed MySQL (RDS, PlanetScale)",
+    "Object storage for detection images (S3-compatible)",
+    "GPU instance optional for ML training (not required for inference CPU)"
+  ]
+}

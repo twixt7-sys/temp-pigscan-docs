@@ -1,0 +1,108 @@
+{
+  "diagram_id": "Fig-3.3",
+  "title": "REST API Surface Map",
+  "section": "3.3",
+  "format": "api_catalog",
+  "base_url": "/api/v1",
+  "auth": "Laravel Sanctum Bearer token (mobile); Fortify session (web admin routes separate)",
+  "modules": [
+    {
+      "name": "Authentication",
+      "base": "/api/v1/auth",
+      "endpoints": [
+        { "method": "GET", "path": "/barangays", "auth": false, "description": "List barangays for registration" },
+        { "method": "POST", "path": "/login", "auth": false, "description": "Login; returns token or 2FA challenge" },
+        { "method": "POST", "path": "/two-factor-challenge", "auth": false, "description": "Complete 2FA login" },
+        { "method": "POST", "path": "/register", "auth": false, "description": "Farmer self-registration with avatar" },
+        { "method": "POST", "path": "/forgot-password", "auth": false, "description": "Request password reset email" },
+        { "method": "POST", "path": "/logout", "auth": true, "description": "Revoke current Sanctum token" },
+        { "method": "GET", "path": "/me", "auth": true, "description": "Current user summary" }
+      ]
+    },
+    {
+      "name": "Profile",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/profile", "auth": true, "description": "Full profile with farmer and farms" },
+        { "method": "PATCH", "path": "/profile", "auth": true, "description": "Update profile fields" },
+        { "method": "POST", "path": "/profile/avatar", "auth": true, "description": "Upload avatar image" },
+        { "method": "GET", "path": "/profile/scan-farm", "auth": "farmer+approved", "description": "Default farm for scanning" }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/dashboard", "auth": "farmer+approved", "description": "Metrics, disease breakdown, recent detections" }
+      ]
+    },
+    {
+      "name": "Farms",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/farms", "auth": "farmer+approved", "description": "Paginated farm list" },
+        { "method": "POST", "path": "/farms", "auth": "farmer+approved", "description": "Create farm with GPS" },
+        { "method": "PATCH", "path": "/farms/{id}", "auth": "farmer+approved", "description": "Update farm" },
+        { "method": "GET", "path": "/farms/suggestions", "auth": "farmer+approved", "description": "Autocomplete search" }
+      ]
+    },
+    {
+      "name": "Pigs",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/pigs", "auth": "farmer+approved", "description": "Paginated pig list (farm_id filter)" },
+        { "method": "POST", "path": "/pigs", "auth": "farmer+approved", "description": "Create pig record" },
+        { "method": "PATCH", "path": "/pigs/{id}", "auth": "farmer+approved", "description": "Update pig" },
+        { "method": "GET", "path": "/pigs/suggestions", "auth": "farmer+approved", "description": "Autocomplete (requires farm_id)" }
+      ]
+    },
+    {
+      "name": "Detections",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/detections", "auth": "farmer+approved", "description": "Paginated detection history" },
+        { "method": "GET", "path": "/detections/{id}", "auth": "farmer+approved", "description": "Detection detail" },
+        { "method": "POST", "path": "/detections", "auth": "farmer+approved", "description": "Upload image → ML classify → store" }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/notifications", "auth": "farmer+approved", "description": "Inbox with unread count" },
+        { "method": "POST", "path": "/notifications/read-all", "auth": "farmer+approved", "description": "Mark all read" },
+        { "method": "DELETE", "path": "/notifications/all", "auth": "farmer+approved", "description": "Delete all" },
+        { "method": "POST", "path": "/notifications/{id}/read", "auth": "farmer+approved", "description": "Mark one read" },
+        { "method": "DELETE", "path": "/notifications/{id}", "auth": "farmer+approved", "description": "Delete one" }
+      ]
+    },
+    {
+      "name": "Security",
+      "base": "/api/v1",
+      "endpoints": [
+        { "method": "GET", "path": "/security", "auth": "farmer+approved", "description": "2FA and session status" },
+        { "method": "PUT", "path": "/security/password", "auth": "farmer+approved", "description": "Change password" },
+        { "method": "POST", "path": "/security/two-factor/enable", "auth": "farmer+approved", "description": "Start 2FA setup" },
+        { "method": "GET", "path": "/security/two-factor/setup", "auth": "farmer+approved", "description": "QR code / secret" },
+        { "method": "POST", "path": "/security/two-factor/confirm", "auth": "farmer+approved", "description": "Confirm TOTP" },
+        { "method": "GET", "path": "/security/two-factor/recovery-codes", "auth": "farmer+approved", "description": "List recovery codes" },
+        { "method": "POST", "path": "/security/two-factor/recovery-codes", "auth": "farmer+approved", "description": "Regenerate codes" },
+        { "method": "DELETE", "path": "/security/two-factor", "auth": "farmer+approved", "description": "Disable 2FA" }
+      ]
+    },
+    {
+      "name": "ML Inference (separate service)",
+      "base": "PigHealthMLAPI",
+      "endpoints": [
+        { "method": "GET", "path": "/", "auth": false, "description": "Health: model task, thresholds" },
+        { "method": "POST", "path": "/v1/predict", "auth": false, "description": "Multipart image → classification JSON" }
+      ]
+    }
+  ],
+  "web_admin_routes": [
+    { "group": "Registry", "routes": ["/farmers", "/farms", "/pigs", "/detections"] },
+    { "group": "Insights", "routes": ["/map", "/reports", "/analytics/drill-down"] },
+    { "group": "Administration", "routes": ["/users", "/profile-reviews", "/dashboard"] },
+    { "group": "Export", "routes": ["/export/farmers", "/export/farms", "/export/detections", "/reports/pdf", "/reports/csv"] }
+  ]
+}

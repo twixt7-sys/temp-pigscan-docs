@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch. I — Introduction</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Chapter I</a>
+      <a href="01-introduction.html" class="active">Introduction</a>
+      <a href="../chapter2/index.html">Chapter II</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="part-banner">Chapter I — Introduction</p>
+      <h1>Introduction</h1>
+      <p class="lead">
+        Background, objectives, scope, limitations, and references for
+        <em>PigHealth: A Computer Vision and GIS-Based Pig Disease Detection and Farm Monitoring</em>.
+      </p>
+    </header>
+
+    <section id="background">
+      <h2>Background of the Study</h2>
+      <p>
+        Pig farming is an important source of income for many farmers, especially in rural areas.
+        In places like Compostela, Davao de Oro, pigs are raised for food supply and livelihood.
+        However, pigs are vulnerable to diseases such as African Swine Fever (ASF), mange, and swine pox,
+        which can spread quickly and cause serious losses if not detected early. Most farmers still rely
+        on manual observation to check the health of their pigs, which can be time-consuming and sometimes
+        inaccurate. In many cases, symptoms are only noticed when the disease has already worsened, making
+        it harder to control and treat.
+      </p>
+      <p>
+        Because of these challenges, there is a need for a system that can help farmers detect diseases
+        early and monitor farm conditions more effectively. To help address this problem, the capstone
+        project <strong>PigHealth</strong> is proposed. The system uses computer vision to analyze images
+        of pigs and detect possible signs of diseases. It also integrates Geographic Information System
+        (GIS) technology to monitor farm locations and track disease occurrences. As part of its spatial
+        analysis feature, the system generates heatmaps to visually represent areas with higher
+        concentrations of reported or detected disease cases, allowing users to quickly identify potential
+        outbreak hotspots. By combining these technologies, the system aims to provide faster detection
+        and better monitoring of pig health.
+      </p>
+
+      <h3>Global Context</h3>
+      <p>
+        Globally, artificial intelligence and computer vision are increasingly used in livestock farming
+        to improve disease detection and monitoring. These technologies can analyze animal behavior and
+        physical conditions more efficiently than manual observation. A study on computer vision for pig
+        monitoring showed that automated systems can accurately track pig behavior and identify
+        abnormalities that may indicate health problems, achieving high accuracy in detecting early signs
+        of disease [1]. This shows that computer vision can be a reliable tool in improving animal health
+        management and reducing the risk of large-scale outbreaks.
+      </p>
+
+      <h3>National Context</h3>
+      <p>
+        Nationally, the Philippines has faced major challenges in the swine industry due to disease outbreaks
+        such as African Swine Fever. Many pig farmers have suffered economic losses because of delayed
+        detection and lack of proper monitoring systems. To address this, systems like PIGSAFE were
+        developed, which use GIS technology to monitor and track disease outbreaks in different locations.
+        This study shows that GIS-based systems can help improve disease surveillance and support faster
+        decision-making in controlling the spread of infections [2]. However, there is still a need to
+        integrate detection and monitoring into one system that can be easily used by farmers.
+      </p>
+
+      <h3>Local Context</h3>
+      <p>
+        Locally, in Compostela, Davao de Oro, pig farming remains a common livelihood, but farmers still
+        depend on traditional methods such as visual inspection and experience to monitor pig health. There
+        are limited tools available for early disease detection, and there is no centralized system to track
+        disease occurrences across farms. Reports on the impact of African Swine Fever in the Philippines,
+        including areas in Mindanao, highlight how disease outbreaks significantly reduced pig populations
+        and affected farmers' income [3]. These challenges show the need for a system that can help farmers
+        detect diseases early and monitor their farms more effectively.
+      </p>
+
+      <h3>Study Locale and Problem Statement</h3>
+      <p>
+        This study is conducted in Compostela, Davao de Oro, where pig farming is an important source of
+        income for many small farmers. Most farmers in this area still use traditional methods and have
+        limited access to modern tools and veterinary technology. The main problems include:
+      </p>
+      <ul>
+        <li>Relying on manual observation to check pig health, which can be slow and sometimes inaccurate</li>
+        <li>Late detection of disease symptoms, making treatment more difficult and increasing spread risk</li>
+        <li>No centralized system for storing and monitoring pig health data</li>
+        <li>No integrated system that combines disease detection with farm mapping</li>
+        <li>Inefficient farm monitoring and difficulty making quick, informed decisions</li>
+        <li>Increased chance of diseases spreading across farms due to lack of organized, real-time information</li>
+      </ul>
+
+      <h3>CHED-ACHIEVE Framework Alignment</h3>
+      <p>
+        This study supports the CHED-ACHIEVE framework by promoting the use of technology to solve real
+        problems in the community. The development of the PigHealth system shows how digital tools can
+        improve pig farming, especially in disease detection and farm monitoring. The system supports
+        applied research by providing a useful tool that helps farmers and technicians monitor pig health
+        more effectively. It also supports community development by helping improve farm productivity,
+        reduce losses, and improve farm management in the locality.
+      </p>
+    </section>
+
+    <section id="objectives">
+      <h2>Objectives of the Study</h2>
+      <p>
+        <strong>General Objective:</strong> Develop PigHealth, a mobile and web-based system that utilizes
+        computer vision to detect selected pig diseases and GIS technology to monitor and visualize farm conditions.
+      </p>
+
+      <h3>Specific Objectives (IPO Format)</h3>
+      <table>
+        <thead><tr><th>IPO</th><th>Objective</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>Input</strong></td>
+            <td>Pig images uploaded by users via PigHealthMobile camera scan</td>
+          </tr>
+          <tr><td>Farm location data (latitude, longitude, barangay, address)</td></tr>
+          <tr><td>Farmer and farm profile information (registration, pig tag records)</td></tr>
+          <tr>
+            <td rowspan="5"><strong>Process</strong></td>
+            <td>Capture and manage pig images, farmer profiles, and farm data through PigHealthWeb and PigHealthMobile</td>
+          </tr>
+          <tr><td>Analyze pig images using YOLOv8 computer vision (PigHealthMLAPI) to detect ASF, mange, and swine pox</td></tr>
+          <tr><td>Map farm locations and link them with detected disease cases using GIS (Leaflet map and heatmap)</td></tr>
+          <tr><td>Visualize disease occurrences through mapping and heatmap representation on the admin dashboard</td></tr>
+          <tr><td>Generate reports and summaries based on collected data and detection results (PDF, CSV, exports)</td></tr>
+          <tr>
+            <td rowspan="4"><strong>Output</strong></td>
+            <td>Detected pig diseases (ASF, mange, swine pox, or healthy) from uploaded images with confidence scores</td>
+          </tr>
+          <tr><td>Farm maps with disease markers and heatmap visualization for infectious cases</td></tr>
+          <tr><td>Generated reports on disease occurrences and farm status by barangay and time period</td></tr>
+          <tr><td>Organized farmer and pig profile records with admin profile-review workflow</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="scope">
+      <h2>Scope and Limitation</h2>
+      <h3>Scope</h3>
+      <p>
+        This study focuses on the development of PigHealth, a mobile and web-based system designed to detect
+        selected pig diseases using computer vision and monitor farm locations using GIS. The system is intended
+        for pig farmers and agricultural stakeholders in Compostela, Davao de Oro and includes:
+      </p>
+      <ul>
+        <li><strong>PigHealthMobile (Expo)</strong> — camera disease scan, farmer/farm/pig registry, detection history, notifications</li>
+        <li><strong>PigHealthWeb (Laravel 13 + Inertia/React)</strong> — admin dashboard, GIS map, reports, profile review, user management</li>
+        <li><strong>PigHealthMLAPI (FastAPI + YOLOv8)</strong> — image classification for ASF, mange, swine pox, and healthy</li>
+        <li>GIS-based mapping and heatmap visualization to identify areas with high disease occurrence</li>
+        <li>Organized data management for decision-making by administrators and farmers</li>
+        <li>Role-based access: Admin (web only), Farmer (mobile only)</li>
+      </ul>
+
+      <h3>Limitations</h3>
+      <p>Despite its features, the PigHealth system has several limitations:</p>
+      <ul>
+        <li>Detection is based only on <strong>visible symptoms</strong> in images; internal or non-visible conditions requiring laboratory testing are not identified</li>
+        <li>Accuracy depends on the quality and size of the training dataset; limited or low-quality data may affect performance</li>
+        <li>Limited to <strong>three selected diseases</strong> (ASF, mange, swine pox) plus healthy classification</li>
+        <li>Requires <strong>stable internet connectivity</strong> for API access and ML inference; poor network coverage may affect usability</li>
+        <li>Environmental factors — poor lighting, low-resolution images, device limitations — may impact detection accuracy</li>
+        <li>GIS heatmaps aggregate detection records at farm coordinates; they do not replace veterinary field verification or government surveillance mandates</li>
+      </ul>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ol class="ref-list">
+        <li>
+          A. Researcher et al., "A Computer Vision Pipeline for Individual-Level Behavior Analysis: Benchmarking on the Edinburgh Pig Dataset," 2025.
+          <a href="https://arxiv.org/abs/2509.12047" target="_blank" rel="noopener">https://arxiv.org/abs/2509.12047</a>
+        </li>
+        <li>
+          PIGSAFE Project, "Designing Pig Industry Geographic Surveillance and Assessment for Fever Emergencies Against African Swine Fever," 2025.
+          <a href="https://iaph.in/designing-pigsafe-pig-industry-geographic-surveillance-and-assessment-for-fever-emergencies-against-african-swine-fever/" target="_blank" rel="noopener">https://iaph.in/designing-pigsafe-pig-industry-geographic-surveillance-and-assessment-for-fever-emergencies-against-african-swine-fever/</a>
+        </li>
+        <li>
+          Philippine Star, "Repopulation Program Saved Philippines Pig Count After ASF," 2025.
+          <a href="https://www.philstar.com/business/2025/09/14/2472563/repopulation-program-saved-philippines-pig-count-asf-study" target="_blank" rel="noopener">https://www.philstar.com/business/2025/09/14/2472563/repopulation-program-saved-philippines-pig-count-asf-study</a>
+        </li>
+      </ol>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="index.html">← Chapter I Index</a> ·
+      <a href="../chapter2/index.html">Next: Chapter II →</a> ·
+      <a href="../architecture/index.html">Architecture</a>
+    </footer>
+  </div>
+</body>
+</html>

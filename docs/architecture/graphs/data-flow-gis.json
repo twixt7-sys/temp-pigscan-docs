@@ -1,0 +1,33 @@
+{
+  "diagram_id": "Fig-3.2",
+  "title": "GIS Monitoring Data Flow",
+  "section": "3.2",
+  "format": "data_flow_diagram",
+  "description": "How farm coordinates and detection records feed the admin GIS map and heatmap visualization.",
+  "levels": [
+    {
+      "level": 0,
+      "name": "Context",
+      "summary": "Administrator requests map view; system aggregates spatial detection data"
+    },
+    {
+      "level": 1,
+      "name": "Map aggregation",
+      "processes": [
+        "Fetch farms with lat/lng",
+        "Fetch infectious detections (asf, mange, swine_pox)",
+        "Compute heatmap intensity weights",
+        "Render Leaflet markers + heat layer"
+      ]
+    }
+  ],
+  "pipeline_stages": [
+    { "stage": "source", "label": "farms.latitude, farms.longitude", "store": "D2 Farms" },
+    { "stage": "source", "label": "detections.disease, detections.farm_id", "store": "D3 Detections" },
+    { "stage": "transform", "label": "Filter infectious + join farm coordinates" },
+    { "stage": "transform", "label": "Barangay filter (optional query param)" },
+    { "stage": "output", "label": "GeoJSON-like marker array + heat points", "consumer": "map/index.tsx Leaflet" },
+    { "stage": "output", "label": "Analytics drill-down JSON", "consumer": "analytics/drill-down" }
+  ],
+  "technologies": ["Leaflet", "react-leaflet", "heatmap layer plugin", "Laravel MapController"]
+}

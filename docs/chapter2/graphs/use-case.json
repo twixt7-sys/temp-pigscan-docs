@@ -1,0 +1,28 @@
+{
+  "diagram_id": "Fig-2.2-UC",
+  "title": "Use Case Diagram",
+  "section": "Chapter II — System Analysis",
+  "format": "use_case",
+  "actors": [
+    { "id": "admin", "name": "Administrator", "type": "primary" },
+    { "id": "farmer", "name": "Farmer", "type": "primary" },
+    { "id": "ml_api", "name": "ML API", "type": "system" },
+    { "id": "gis", "name": "GIS Map Service", "type": "system" }
+  ],
+  "use_cases": [
+    { "id": "UC01", "name": "Login (Web Admin)", "actors": ["admin"] },
+    { "id": "UC02", "name": "Login / Register (Mobile)", "actors": ["farmer"] },
+    { "id": "UC03", "name": "Approve Farmer Profile", "actors": ["admin"] },
+    { "id": "UC04", "name": "Manage Users", "actors": ["admin"] },
+    { "id": "UC05", "name": "Manage Farmers / Farms / Pigs", "actors": ["admin", "farmer"] },
+    { "id": "UC06", "name": "Capture Pig Image & Run Disease Scan", "actors": ["farmer", "ml_api"] },
+    { "id": "UC07", "name": "Upload Scan Image (Web)", "actors": ["admin", "ml_api"] },
+    { "id": "UC08", "name": "View Detection Results", "actors": ["admin", "farmer"] },
+    { "id": "UC09", "name": "Review / Update Detection Status", "actors": ["admin"] },
+    { "id": "UC10", "name": "View GIS Map & Heatmap", "actors": ["admin", "gis"] },
+    { "id": "UC11", "name": "Generate Reports & Export", "actors": ["admin"] },
+    { "id": "UC12", "name": "Receive Notifications", "actors": ["admin", "farmer"] },
+    { "id": "UC13", "name": "Manage Profile & Security (2FA)", "actors": ["admin", "farmer"] },
+    { "id": "UC14", "name": "Export Registry Data (CSV)", "actors": ["admin"] }
+  ]
+}

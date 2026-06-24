@@ -1,0 +1,30 @@
+{
+  "diagram_id": "Fig-3.1",
+  "title": "Disease Scan Sequence Flow",
+  "section": "3.1",
+  "format": "sequence_diagram",
+  "description": "End-to-end flow when a farmer captures a pig image and receives a classification result.",
+  "participants": [
+    { "id": "farmer", "label": "Farmer (Mobile)" },
+    { "id": "mobile", "label": "PigHealthMobile" },
+    { "id": "laravel", "label": "Laravel API" },
+    { "id": "ml", "label": "PigHealthMLAPI" },
+    { "id": "db", "label": "Database" },
+    { "id": "storage", "label": "File Storage" }
+  ],
+  "messages": [
+    { "order": 1, "from": "farmer", "to": "mobile", "label": "Capture image + select farm/pig" },
+    { "order": 2, "from": "mobile", "to": "laravel", "method": "POST", "path": "/api/v1/detections", "label": "multipart image + metadata (Bearer token)" },
+    { "order": 3, "from": "laravel", "to": "ml", "method": "POST", "path": "/v1/predict", "label": "Forward image bytes" },
+    { "order": 4, "from": "ml", "to": "laravel", "label": "JSON: disease, confidence, status" },
+    { "order": 5, "from": "laravel", "to": "storage", "label": "Store image in public/detections/" },
+    { "order": 6, "from": "laravel", "to": "db", "label": "INSERT detection (farm_id, pig_id, disease, confidence, status)" },
+    { "order": 7, "from": "laravel", "to": "mobile", "label": "201 Created + detection payload" },
+    { "order": 8, "from": "laravel", "to": "db", "label": "INSERT notification for infectious cases" },
+    { "order": 9, "from": "mobile", "to": "farmer", "label": "Display result card (disease + confidence)" }
+  ],
+  "alternate_paths": [
+    { "condition": "ML rejected (not_pig or low confidence)", "from": "ml", "to": "laravel", "label": "status: rejected" },
+    { "condition": "ML unavailable", "from": "laravel", "label": "Placeholder random classification (dev fallback)" }
+  ]
+}

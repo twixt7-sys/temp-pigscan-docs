@@ -1,0 +1,39 @@
+{
+  "diagram_id": "Fig-2.2",
+  "title": "Laravel Backend Layered Architecture",
+  "section": "2.1.2",
+  "format": "component",
+  "description": "PigHealthWeb follows Repository → Service → Controller with API and web route groups.",
+  "layers": [
+    {
+      "name": "HTTP Layer",
+      "components": [
+        { "id": "api_controllers", "label": "Api Controllers", "path": "app/Http/Controllers/Api/", "items": ["AuthController", "FarmController", "PigController", "DetectionController", "DashboardController", "ProfileController", "NotificationController", "SecurityController"] },
+        { "id": "web_controllers", "label": "Web Controllers", "path": "app/Http/Controllers/", "items": ["FarmerController", "FarmController", "MapController", "ReportController", "ProfileReviewController", "UserManagementController"] },
+        { "id": "middleware", "label": "Middleware", "items": ["auth:sanctum", "farmer.scope", "profile.approved", "web.admin"] },
+        { "id": "requests", "label": "Form Requests", "path": "app/Http/Requests/" }
+      ]
+    },
+    {
+      "name": "Service Layer",
+      "components": [
+        { "id": "services", "label": "Services", "path": "app/Services/", "items": ["DetectionService", "FarmService", "PigService", "FarmerService", "ReportService", "DetectionNotificationService"] },
+        { "id": "ml", "label": "ML Client", "path": "app/Services/Ml/", "items": ["DiseaseClassifier"] }
+      ]
+    },
+    {
+      "name": "Repository Layer",
+      "components": [
+        { "id": "repos", "label": "Repositories", "path": "app/Repositories/", "items": ["FarmRepository", "PigRepository", "FarmerRepository", "DetectionRepository"] }
+      ]
+    },
+    {
+      "name": "Domain Layer",
+      "components": [
+        { "id": "models", "label": "Eloquent Models", "items": ["User", "Farmer", "Farm", "Pig", "Detection"] },
+        { "id": "enums", "label": "Enums", "items": ["Disease", "DetectionStatus", "UserRole", "ProfileStatus"] },
+        { "id": "notifications", "label": "Notifications", "items": ["DetectionRecorded", "ProfileReview"] }
+      ]
+    }
+  ]
+}

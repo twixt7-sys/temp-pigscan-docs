@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PigHealth — Chapter I Documentation Index</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html" class="active">Chapter I</a>
+      <a href="01-introduction.html">Introduction</a>
+      <a href="../chapter2/index.html">Chapter II</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Capstone Project Documentation · Chapter I</p>
+      <h1>PigHealth — Chapter I: Introduction</h1>
+      <p class="lead">
+        Chapter I establishes the research context, problem statement, study objectives (IPO format),
+        scope and limitations, and scholarly references for the PigHealth capstone project.
+      </p>
+      <div class="doc-meta">
+        <div class="item"><div class="label">Full Title</div>PigHealth: A Computer Vision and GIS-Based Pig Disease Detection and Farm Monitoring</div>
+        <div class="item"><div class="label">Institution</div>Legacy College of Compostela, Institute of Information Technology, Compostela, Davao de Oro</div>
+        <div class="item"><div class="label">Researchers</div>Sherwin S. Balilaon · Sherwin C. Labe · Mark Noriel S. Pregua</div>
+        <div class="item"><div class="label">Document Version</div>June 2026 · aligned with codebase</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>Document Contents</h2>
+      <ul class="toc-list">
+        <li><a href="01-introduction.html"><strong>Introduction</strong></a>
+          <ul class="toc-list sub">
+            <li>Background of the Study (global, national, local)</li>
+            <li>Problem context in Compostela, Davao de Oro</li>
+            <li>CHED-ACHIEVE framework alignment</li>
+            <li>Objectives of the Study (general + IPO specific objectives)</li>
+            <li>Scope and Limitations</li>
+            <li>References</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Study Summary</h2>
+      <div class="card">
+        <h3>Problem</h3>
+        <p>Pig farmers in Compostela, Davao de Oro rely on manual observation to detect diseases such as African Swine Fever (ASF), mange, and swine pox. Symptoms are often noticed late, there is no centralized health record system, and farm-level disease tracking across barangays is fragmented.</p>
+        <h3>Proposed Solution</h3>
+        <p>PigHealth combines <strong>computer vision</strong> (YOLOv8 classification via PigHealthMLAPI) and <strong>GIS mapping</strong> (Leaflet heatmaps on PigHealthWeb) to support early disease detection, organized farm and livestock records, and spatial visualization of outbreak patterns.</p>
+        <h3>Target Users</h3>
+        <ul>
+          <li><strong>Administrator</strong> — web-only access to registry, GIS map, reports, and farmer profile review</li>
+          <li><strong>Farmer</strong> — mobile-only access to camera scan, farm/pig management, and detection history</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>IPO Objectives at a Glance</h2>
+      <table>
+        <thead><tr><th>IPO</th><th>Elements</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Input</strong></td>
+            <td>Pig images, farm GPS coordinates, farmer and farm profile data</td>
+          </tr>
+          <tr>
+            <td><strong>Process</strong></td>
+            <td>Image capture and registry management; YOLOv8 disease classification; GIS mapping and heatmap aggregation; report generation</td>
+          </tr>
+          <tr>
+            <td><strong>Output</strong></td>
+            <td>Detected diseases (ASF, mange, swine pox, healthy); farm maps with markers and heatmaps; reports; organized farmer and pig records</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Related Documentation</h2>
+      <div class="card">
+        <ul>
+          <li><a href="../chapter2/index.html">Chapter II — System Analysis, Design, Testing, Maintenance</a></li>
+          <li><a href="../architecture/index.html">Architecture documentation — deployment, AI pipeline, REST catalog</a></li>
+          <li><a href="../general/Project.json">Project.json</a> — vision, objectives, implementation status</li>
+          <li><a href="../../README.md">Repository README</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      PigHealth Capstone · Chapter I ·
+      <a href="01-introduction.html">Introduction</a> ·
+      <a href="../chapter2/index.html">Chapter II</a> ·
+      <a href="../architecture/index.html">Architecture</a>
+    </footer>
+  </div>
+</body>
+</html>

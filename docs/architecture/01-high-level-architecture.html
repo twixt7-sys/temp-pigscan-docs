@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.1 — High-Level Architecture (§2.1)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html" class="active">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 1 · §2.1 High-Level Architecture Design</p>
+      <h1>High-Level System Architecture</h1>
+      <p class="lead">Defines the overall architectural pattern, primary system components, inter-component communication, and deployment model for the PigHealth platform.</p>
+    </header>
+
+    <section id="s211">
+      <h2><span class="ref">2.1.1</span> Define System Architecture</h2>
+      <p>PigHealth adopts a <strong>Three-Tier Distributed Architecture</strong> with a Laravel monolith serving both the Inertia admin web app and mobile REST API, a separate FastAPI ML inference service, and dual client applications (web admin + Expo mobile). This design separates concerns between field data capture, business logic, and GPU/CPU-intensive classification while keeping deployment manageable for a capstone scope.</p>
+
+      <table>
+        <thead><tr><th>Decision</th><th>Choice</th><th>Rationale</th></tr></thead>
+        <tbody>
+          <tr><td>Backend pattern</td><td>Laravel monolith (web + API)</td><td>Single codebase for admin Inertia routes and /api/v1 mobile endpoints</td></tr>
+          <tr><td>Domain organization</td><td>Repository → Service → Controller</td><td>Clear separation of persistence, business rules, and HTTP layer</td></tr>
+          <tr><td>ML integration</td><td>Separate PigHealthMLAPI microservice</td><td>Isolates Python/YOLOv8 stack from PHP runtime; scales independently</td></tr>
+          <tr><td>Client split</td><td>Admin web + Farmer mobile</td><td>Role-enforced platform separation per capstone requirements</td></tr>
+          <tr><td>GIS approach</td><td>Leaflet client-side rendering</td><td>Farm lat/lng stored in MySQL; heatmap computed server-side, rendered in React</td></tr>
+        </tbody>
+      </table>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.1 — High-Level System Architecture <em>(render from JSON or Graph Viewer)</em></figcaption>
+        <div class="diagram-placeholder">
+          <span class="fig-id">Fig-2.1</span>
+          <p>Import <code>graphs/system-architecture.json</code> or open the<br/><a href="graph-viewer.html">Graph Viewer</a> for live rendering.</p>
+          <a href="graphs/system-architecture.json">Open system-architecture.json</a>
+        </div>
+        <details class="graph-source"><summary>View JSON source (Fig-2.1)</summary><pre id="json-fig21"></pre></details>
+      </figure>
+    </section>
+
+    <section id="s212">
+      <h2><span class="ref">2.1.2</span> Identify System Components</h2>
+      <p>The system comprises five primary component groups. Detailed specifications appear in <a href="02-system-components.html">Chapter 2</a>.</p>
+      <table>
+        <thead><tr><th>Ref</th><th>Component</th><th>Technology</th><th>Primary Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td>2.1.2.1</td><td>PigHealthWeb (Admin)</td><td>Laravel 13, Inertia, React 19, Vite</td><td>Dashboard, registry, GIS map, reports, profile review</td></tr>
+          <tr><td>2.1.2.1b</td><td>PigHealthMobile (Farmer)</td><td>Expo SDK 54, expo-router</td><td>Camera scan, farm/pig CRUD, detection history</td></tr>
+          <tr><td>2.1.2.2</td><td>Laravel Backend</td><td>PHP 8.3, Fortify, Sanctum</td><td>REST API, web routes, auth, ML orchestration</td></tr>
+          <tr><td>2.1.2.3</td><td>PigHealthMLAPI</td><td>FastAPI, YOLOv8, OpenCV</td><td>Image classification, pig detection gating</td></tr>
+          <tr><td>2.1.2.4</td><td>Database + Storage</td><td>MySQL / SQLite, Laravel public disk</td><td>Relational persistence, detection images, avatars</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="s213">
+      <h2><span class="ref">2.1.3</span> Define Communication Protocols</h2>
+      <h3>2.1.3.1 REST APIs for CRUD and Scan Operations</h3>
+      <p>Stateless HTTP/JSON endpoints handle mobile farmer operations at <code>/api/v1</code>. Admin web uses Inertia server-driven JSON over standard HTTP with session cookies. Laravel forwards scan images to PigHealthMLAPI via internal HTTP. Full catalog: <a href="03-communication-protocols.html">Chapter 3</a> and <code>graphs/rest-api-catalog.json</code>.</p>
+      <h3>2.1.3.2 Internal ML Protocol</h3>
+      <p><code>DiseaseClassifier</code> service posts multipart image data to <code>POST {ML_API_URL}/v1/predict</code> and parses JSON classification results. This path is not exposed to mobile clients directly.</p>
+      <table>
+        <thead><tr><th>Protocol</th><th>Use Case</th><th>Latency Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>HTTPS (Inertia)</td><td>Admin web pages, form submissions</td><td>&lt; 2 s per request</td></tr>
+          <tr><td>HTTPS REST JSON</td><td>Mobile auth, registry, detections, notifications</td><td>&lt; 2 s per request</td></tr>
+          <tr><td>HTTP internal</td><td>Laravel → PigHealthMLAPI inference</td><td>&lt; 5 s per image (CPU)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="s214">
+      <h2><span class="ref">2.1.4</span> Design System Deployment Architecture</h2>
+      <h3>2.1.4.1 Development Environment</h3>
+      <p>Four parallel processes: <code>php artisan serve</code> (8000), <code>npm run dev</code> (5173), <code>uvicorn main:app</code> (8001), <code>expo start</code> (8081). SQLite or local MySQL for database.</p>
+      <h3>2.1.4.2 Production Environment</h3>
+      <p>Nginx terminates TLS and proxies to PHP-FPM (Laravel). PigHealthMLAPI runs as internal Uvicorn service. MySQL 8 hosts <code>db_pig_health</code>. Mobile distributed via Expo EAS Build. See <a href="06-deployment.html">Chapter 6</a> and <code>graphs/deployment-topology.json</code>.</p>
+    </section>
+
+    <section>
+      <h2>Non-Functional Requirements (Architecture-Relevant)</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Target</th></tr></thead>
+        <tbody>
+          <tr><td>API throughput</td><td>Tens of concurrent farmers (capstone / municipal scale)</td></tr>
+          <tr><td>ML inference latency</td><td>≤ 5 s per image on CPU; GPU optional for training</td></tr>
+          <tr><td>Security</td><td>HTTPS, Sanctum tokens, Fortify 2FA, farmer data scoping</td></tr>
+          <tr><td>Availability</td><td>Single-region VPS; ML service restart independent of web</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-footer"><a href="02-system-components.html">Next: System Components →</a></footer>
+  </div>
+  <script>
+    fetch('graphs/system-architecture.json').then(r=>r.text()).then(t=>{
+      document.getElementById('json-fig21').textContent=t;
+    }).catch(()=>{ document.getElementById('json-fig21').textContent='[Load graphs/system-architecture.json locally]'; });
+  </script>
+</body>
+</html>

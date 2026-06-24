@@ -1,0 +1,21 @@
+{
+  "diagram_id": "Fig-2.3-DFD0",
+  "title": "Context Diagram (DFD Level 0)",
+  "section": "Chapter II — System Analysis",
+  "format": "dfd_level0",
+  "notation": "Gane & Sarson",
+  "process": { "id": "P0", "name": "PigHealth System" },
+  "external_entities": [
+    { "id": "E1", "name": "Administrator" },
+    { "id": "E2", "name": "Farmer" },
+    { "id": "E3", "name": "ML Inference Service" }
+  ],
+  "data_flows": [
+    { "from": "E1", "to": "P0", "label": "Login credentials, registry updates, status reviews" },
+    { "from": "P0", "to": "E1", "label": "Dashboard, map, reports, notifications" },
+    { "from": "E2", "to": "P0", "label": "Registration, farm/pig data, pig images" },
+    { "from": "P0", "to": "E2", "label": "Scan results, alerts, profile status" },
+    { "from": "P0", "to": "E3", "label": "Image bytes for classification" },
+    { "from": "E3", "to": "P0", "label": "Disease label, confidence, rejection reason" }
+  ]
+}

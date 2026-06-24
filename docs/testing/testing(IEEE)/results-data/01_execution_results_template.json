@@ -1,0 +1,8 @@
+{
+  "project": "PigHealth",
+  "executed_by": "PigHealth Capstone Group",
+  "execution_date": "2026-06-25",
+  "environment": "Development (SQLite/MySQL + local ML API)",
+  "results": [],
+  "note": "Populate after test execution; sync via sync script if added."
+}

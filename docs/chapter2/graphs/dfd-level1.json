@@ -1,0 +1,44 @@
+{
+  "diagram_id": "Fig-2.4-DFD1",
+  "title": "Level 1 Data Flow Diagram",
+  "section": "Chapter II — System Analysis",
+  "format": "dfd_level1",
+  "notation": "Gane & Sarson",
+  "processes": [
+    { "id": "P1", "name": "1.0 Authenticate & Authorize" },
+    { "id": "P2", "name": "2.0 Manage Registry" },
+    { "id": "P3", "name": "3.0 Process Disease Scan" },
+    { "id": "P4", "name": "4.0 GIS Visualization" },
+    { "id": "P5", "name": "5.0 Reporting & Export" },
+    { "id": "P6", "name": "6.0 Notifications" }
+  ],
+  "data_stores": [
+    { "id": "D1", "name": "D1 Users & Tokens" },
+    { "id": "D2", "name": "D2 Farmers / Farms / Pigs" },
+    { "id": "D3", "name": "D3 Detections" },
+    { "id": "D4", "name": "D4 Notifications" },
+    { "id": "D5", "name": "D5 Image Storage" }
+  ],
+  "flows": [
+    { "from": "Administrator", "to": "P1", "label": "Credentials" },
+    { "from": "Farmer", "to": "P1", "label": "Credentials / registration" },
+    { "from": "P1", "to": "D1", "label": "Session / token" },
+    { "from": "Administrator", "to": "P2", "label": "Registry CRUD" },
+    { "from": "Farmer", "to": "P2", "label": "Farm & pig data" },
+    { "from": "P2", "to": "D2", "label": "Read / write records" },
+    { "from": "Farmer", "to": "P3", "label": "Pig image + farm/pig selection" },
+    { "from": "P3", "to": "ML API", "label": "Image for inference" },
+    { "from": "ML API", "to": "P3", "label": "Classification result" },
+    { "from": "P3", "to": "D3", "label": "Detection record" },
+    { "from": "P3", "to": "D5", "label": "Stored image" },
+    { "from": "Administrator", "to": "P4", "label": "Map view request" },
+    { "from": "P4", "to": "D2", "label": "Farm coordinates" },
+    { "from": "P4", "to": "D3", "label": "Infectious detections" },
+    { "from": "Administrator", "to": "P5", "label": "Report filters" },
+    { "from": "P5", "to": "D2", "label": "Registry data" },
+    { "from": "P5", "to": "D3", "label": "Detection aggregates" },
+    { "from": "P3", "to": "P6", "label": "New detection event" },
+    { "from": "P2", "to": "P6", "label": "Profile review event" },
+    { "from": "P6", "to": "D4", "label": "Notification records" }
+  ]
+}

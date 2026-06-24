@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch. II — System Maintenance</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="../chapter1/index.html">Chapter I</a>
+      <a href="index.html">Index</a>
+      <a href="01-system-analysis.html">System Analysis</a>
+      <a href="02-system-design.html">System Design</a>
+      <a href="03-system-testing.html">System Testing</a>
+      <a href="04-system-maintenance.html" class="active">Maintenance</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="part-banner">Part D — System Maintenance</p>
+      <h1>System Maintenance</h1>
+      <p class="lead">
+        Post-deployment security and maintenance plans for sustaining PigHealth in
+        academic and small-farm production environments.
+      </p>
+    </header>
+
+    <section id="security">
+      <h2>Systems Security Plan</h2>
+      <p>
+        Security controls are implemented across authentication, transport, application,
+        and data layers for the Laravel monolith, mobile API, and internal ML service.
+      </p>
+
+      <h3>1. Authentication &amp; Authorization</h3>
+      <table>
+        <thead><tr><th>Control</th><th>Implementation</th><th>Maintenance Action</th></tr></thead>
+        <tbody>
+          <tr><td>Password storage</td><td>Laravel Bcrypt hashing</td><td>Enforce minimum length; rotate on breach</td></tr>
+          <tr><td>Web admin sessions</td><td>Fortify session cookies, CSRF protection</td><td>Secure, HttpOnly, SameSite cookies in production</td></tr>
+          <tr><td>Mobile API tokens</td><td>Laravel Sanctum personal access tokens</td><td>Revoke on logout; optional expiration</td></tr>
+          <tr><td>Two-factor auth</td><td>Fortify TOTP for admin and farmer accounts</td><td>Recovery codes regenerated on request</td></tr>
+          <tr><td>RBAC</td><td>admin | farmer roles; web.admin and farmer.scope middleware</td><td>Audit new routes for role and scope checks</td></tr>
+          <tr><td>Profile approval</td><td>profile.approved middleware gates scan/registry API</td><td>Review pending registrations weekly</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2. Transport &amp; Network Security</h3>
+      <ul>
+        <li>Production: TLS 1.2+ via Nginx; force HTTPS middleware when <code>APP_ENV=production</code>.</li>
+        <li>PigHealthMLAPI bound to internal network only (not exposed publicly); Laravel calls via <code>ML_API_URL</code>.</li>
+        <li>Rate limiting on auth endpoints (<code>AuthRateLimitingTest</code> verifies throttle).</li>
+        <li>CORS restricted to known frontend origins for API if cross-origin admin tools are added.</li>
+      </ul>
+
+      <h3>3. Application &amp; Data Security</h3>
+      <table>
+        <thead><tr><th>Asset</th><th>Threat</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Farmer/farm data</td><td>Cross-farmer data access</td><td>farmer.scope middleware; queries filtered by farmer_id</td></tr>
+          <tr><td>Detection images</td><td>Unauthorized access</td><td>Stored on public disk with non-guessable paths; auth required for API listing</td></tr>
+          <tr><td>ML service</td><td>Abuse / DoS</td><td>Internal-only binding; request size limits on image upload</td></tr>
+          <tr><td>Admin actions</td><td>Privilege escalation</td><td>web.admin middleware; soft-delete audit on users</td></tr>
+          <tr><td>Secrets</td><td>Exposure in repo</td><td><code>.env</code> gitignored; <code>APP_KEY</code>, DB credentials, ML_API_URL in env only</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4. Security Monitoring &amp; Incident Response</h3>
+      <ol>
+        <li>Review Laravel logs (<code>storage/logs/laravel.log</code>) for 401/403 spikes and 500 errors.</li>
+        <li>Monitor failed login attempts and rate-limit hits on auth routes.</li>
+        <li>On suspected breach: rotate <code>APP_KEY</code> (with session invalidation), revoke all Sanctum tokens, force password reset.</li>
+        <li>Apply Laravel and Composer security patches monthly; <code>npm audit</code> for frontend dependencies.</li>
+      </ol>
+    </section>
+
+    <section id="maintenance">
+      <h2>Systems Maintenance Plan</h2>
+      <p>
+        Routine maintenance ensures availability, data integrity, model freshness, and alignment
+        with evolving farm monitoring needs in Compostela.
+      </p>
+
+      <h3>Maintenance Categories</h3>
+      <table>
+        <thead><tr><th>Type</th><th>Frequency</th><th>Activities</th><th>Responsible</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Corrective</strong></td><td>As needed</td><td>Bug fixes from logs, farmer reports, failed tests; hotfix deploy</td><td>Dev team</td></tr>
+          <tr><td><strong>Adaptive</strong></td><td>Per semester</td><td>Update barangay lists, report templates, disease label copy, notification text</td><td>Admin + Dev</td></tr>
+          <tr><td><strong>Perfective</strong></td><td>Quarterly</td><td>UI polish, map performance, retrain YOLOv8 on expanded dataset, model version upgrades</td><td>Dev team</td></tr>
+          <tr><td><strong>Preventive</strong></td><td>Weekly / Monthly</td><td>DB backup, dependency updates, disk cleanup, log rotation, storage link verify</td><td>Sysadmin / Dev</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Operational Procedures</h3>
+      <div class="two-col">
+        <div class="card">
+          <h4>Database Backup</h4>
+          <ul>
+            <li>MySQL: daily <code>mysqldump db_pig_health</code> to secure storage</li>
+            <li>SQLite (dev): copy database file before migrations</li>
+            <li>Retention: 30 days rolling; verify restore quarterly</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Application Deployment</h4>
+          <ul>
+            <li><code>php artisan migrate --force</code> before each release</li>
+            <li><code>php artisan storage:link</code> for public detection images</li>
+            <li><code>npm run build</code> for Inertia assets</li>
+            <li>Restart PHP-FPM and Uvicorn after deploy</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>ML Pipeline Maintenance</h4>
+          <ul>
+            <li>Retrain: <code>prepare_dataset.py</code> → <code>train.py</code> → deploy <code>best-cls.pt</code></li>
+            <li>Update MIN_CONFIDENCE / MIN_MARGIN in ML API env if false positive rate changes</li>
+            <li>Verify <code>GET /</code> health endpoint reports loaded model and thresholds</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Storage &amp; Log Hygiene</h4>
+          <ul>
+            <li>Archive old detection images per retention policy (e.g. 12 months)</li>
+            <li>Rotate Laravel logs; monitor <code>storage/app/public/detections/</code> disk usage</li>
+            <li>Prune expired Sanctum tokens periodically</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Environment Configuration Checklist</h3>
+      <table>
+        <thead><tr><th>Variable</th><th>Development</th><th>Production</th></tr></thead>
+        <tbody>
+          <tr><td><code>APP_DEBUG</code></td><td>true</td><td><strong>false</strong></td></tr>
+          <tr><td><code>APP_KEY</code></td><td>Local key</td><td>Strong random base64 key</td></tr>
+          <tr><td><code>DB_CONNECTION</code></td><td>sqlite</td><td>mysql</td></tr>
+          <tr><td><code>ML_API_URL</code></td><td>http://127.0.0.1:8001</td><td>http://internal-ml:8001</td></tr>
+          <tr><td><code>FILESYSTEM_DISK</code></td><td>local / public</td><td>public or S3-compatible</td></tr>
+          <tr><td><code>SESSION_SECURE_COOKIE</code></td><td>false</td><td><strong>true</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Support &amp; Escalation</h3>
+      <table>
+        <thead><tr><th>Issue Severity</th><th>Example</th><th>Response Target</th></tr></thead>
+        <tbody>
+          <tr><td>Critical</td><td>Platform down, mass login failure, ML service crash loop</td><td>4 hours — restore service</td></tr>
+          <tr><td>High</td><td>Scan failures for all farmers, map not loading</td><td>24 hours — workaround or fix</td></tr>
+          <tr><td>Medium</td><td>Report export error, single-module bug</td><td>3 business days</td></tr>
+          <tr><td>Low</td><td>UI cosmetic issue, documentation update</td><td>Next scheduled release</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="03-system-testing.html">← System Testing</a> ·
+      <a href="../architecture/06-deployment.html">Deployment Guide →</a> ·
+      <a href="../architecture/index.html">Architecture</a>
+    </footer>
+  </div>
+</body>
+</html>

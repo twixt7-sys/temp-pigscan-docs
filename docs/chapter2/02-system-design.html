@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch. II — System Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="../architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="../architecture/assets/styles.css" />
+  <link rel="stylesheet" href="assets/chapter.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script defer src="assets/mermaid-init.js"></script>
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="../chapter1/index.html">Chapter I</a>
+      <a href="index.html">Index</a>
+      <a href="01-system-analysis.html">System Analysis</a>
+      <a href="02-system-design.html" class="active">System Design</a>
+      <a href="03-system-testing.html">System Testing</a>
+      <a href="04-system-maintenance.html">Maintenance</a>
+      <a href="../architecture/index.html">Architecture</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="part-banner">Part B — System Design</p>
+      <h1>System Design</h1>
+      <p class="lead">
+        Database structure, data dictionary, and the technologies, models, and algorithms
+        used for image collection through disease classification in the PigHealth platform.
+      </p>
+    </header>
+
+    <section id="erd">
+      <h2>Entity-Relationship Diagram (ERD)</h2>
+      <p>
+        PigHealth uses a <strong>relational SQL database</strong> (SQLite in development,
+        MySQL 8+ in production). The ERD reflects Laravel Eloquent models in
+        <code>PigHealthWeb/app/Models/</code>.
+      </p>
+
+      <figure class="diagram">
+        <figcaption>Figure 2.5 — Entity-Relationship Diagram</figcaption>
+        <div class="mermaid-host">
+          <pre class="mermaid">
+erDiagram
+  USERS ||--o| FARMERS : "farmer_id"
+  USERS ||--o{ USERS : "profile_reviewed_by"
+  FARMERS ||--o{ FARMS : owns
+  FARMS ||--o{ PIGS : contains
+  FARMS ||--o{ DETECTIONS : has
+  PIGS ||--o{ DETECTIONS : "optional link"
+  USERS ||--o{ PERSONAL_ACCESS_TOKENS : has
+  USERS ||--o{ NOTIFICATIONS : receives
+
+  USERS {
+    bigint id PK
+    string name
+    string email UK
+    string role
+    bigint farmer_id FK
+    string profile_status
+    bigint profile_reviewed_by FK
+  }
+  FARMERS {
+    bigint id PK
+    string name
+    string barangay
+    decimal latitude
+    decimal longitude
+  }
+  FARMS {
+    bigint id PK
+    bigint farmer_id FK
+    string name
+    decimal latitude
+    decimal longitude
+  }
+  PIGS {
+    bigint id PK
+    bigint farm_id FK
+    string tag_number
+    string breed
+    date birth_date
+  }
+  DETECTIONS {
+    bigint id PK
+    bigint farm_id FK
+    bigint pig_id FK
+    string disease
+    decimal confidence
+    string status
+    datetime detected_at
+  }
+          </pre>
+        </div>
+        <details class="graph-source"><summary>DBML source (export to PNG via dbdiagram.io)</summary>
+          <p style="padding:0 1rem;font-size:0.85rem"><a href="../architecture/graphs/database-erd.dbml">architecture/graphs/database-erd.dbml</a></p>
+        </details>
+      </figure>
+    </section>
+
+    <section id="json-schema">
+      <h2>JSON Schema Diagram</h2>
+      <div class="note">
+        <strong>Omitted.</strong> PigHealth persists structured data in SQL tables via Laravel Eloquent.
+        JSON columns (<code>preferences</code>, <code>data</code> in notifications) are embedded fields
+        validated at the application layer. Per capstone guidelines, JSON Schema diagrams are omitted
+        for SQL-based databases.
+      </div>
+      <p>The ML API response contract used by <code>DiseaseClassifier</code> follows this structure:</p>
+      <pre class="graph-source" style="margin:1rem 0;padding:1rem;border-radius:10px"><code>{
+  "status": "success | rejected | error",
+  "disease": "asf | mange | swine_pox | healthy",
+  "confidence": 0.0,
+  "margin": 0.0,
+  "probabilities": { "asf": 0.0, "mange": 0.0, "swine_pox": 0.0, "healthy": 0.0 },
+  "reason": "string when rejected"
+}</code></pre>
+    </section>
+
+    <section id="data-dictionary">
+      <h2>Data Dictionary</h2>
+      <p>Complete listing of primary tables, fields, types, and descriptions. Source: <code>docs/database/database_schema.json</code>.</p>
+
+      <h3>users</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>BIGINT</td><td>PK, auto</td><td>Unique account identifier</td></tr>
+          <tr><td>name</td><td>VARCHAR</td><td>NOT NULL</td><td>Display name</td></tr>
+          <tr><td>email</td><td>VARCHAR</td><td>UNIQUE, NOT NULL</td><td>Login email</td></tr>
+          <tr><td>password</td><td>VARCHAR</td><td>NOT NULL</td><td>Bcrypt hashed password</td></tr>
+          <tr><td>role</td><td>ENUM</td><td>admin | farmer</td><td>RBAC role; determines web vs mobile access</td></tr>
+          <tr><td>farmer_id</td><td>BIGINT</td><td>FK → farmers, NULL</td><td>Linked farmer record for farmer role</td></tr>
+          <tr><td>preferences</td><td>JSON</td><td>NULL</td><td>UI preferences (theme, locale)</td></tr>
+          <tr><td>avatar_path</td><td>VARCHAR</td><td>NULL</td><td>Profile image storage path</td></tr>
+          <tr><td>profile_status</td><td>ENUM</td><td>pending | accepted | rejected</td><td>Farmer registration approval state</td></tr>
+          <tr><td>profile_reviewed_at</td><td>TIMESTAMP</td><td>NULL</td><td>When admin reviewed profile</td></tr>
+          <tr><td>profile_reviewed_by</td><td>BIGINT</td><td>FK → users, NULL</td><td>Reviewing administrator</td></tr>
+          <tr><td>profile_rejection_reason</td><td>TEXT</td><td>NULL</td><td>Reason shown to rejected farmer</td></tr>
+          <tr><td>two_factor_secret</td><td>TEXT</td><td>NULL</td><td>TOTP secret (encrypted)</td></tr>
+          <tr><td>deleted_at</td><td>TIMESTAMP</td><td>NULL</td><td>Soft delete marker</td></tr>
+          <tr><td>created_at, updated_at</td><td>TIMESTAMP</td><td>auto</td><td>Audit timestamps</td></tr>
+        </tbody>
+      </table>
+
+      <h3>farmers</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>BIGINT</td><td>PK</td><td>Farmer registry identifier</td></tr>
+          <tr><td>name</td><td>VARCHAR</td><td>NOT NULL</td><td>Farmer full name</td></tr>
+          <tr><td>contact_number</td><td>VARCHAR</td><td>NULL</td><td>Mobile contact</td></tr>
+          <tr><td>barangay</td><td>VARCHAR</td><td>INDEXED</td><td>Barangay in Compostela for reports/filtering</td></tr>
+          <tr><td>address</td><td>VARCHAR</td><td>NULL</td><td>Street or sitio address</td></tr>
+          <tr><td>latitude, longitude</td><td>DECIMAL(10,7)</td><td>NULL</td><td>Default farmer location for GIS</td></tr>
+          <tr><td>notes</td><td>TEXT</td><td>NULL</td><td>Admin notes</td></tr>
+          <tr><td>deleted_at</td><td>TIMESTAMP</td><td>NULL</td><td>Soft delete</td></tr>
+        </tbody>
+      </table>
+
+      <h3>farms</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>BIGINT</td><td>PK</td><td>Farm identifier</td></tr>
+          <tr><td>farmer_id</td><td>BIGINT</td><td>FK → farmers, CASCADE</td><td>Owning farmer</td></tr>
+          <tr><td>name</td><td>VARCHAR</td><td>UNIQUE per farmer</td><td>Farm name</td></tr>
+          <tr><td>barangay, address</td><td>VARCHAR</td><td>NULL</td><td>Location text</td></tr>
+          <tr><td>latitude, longitude</td><td>DECIMAL(10,7)</td><td>NULL</td><td>GPS for map markers and heatmap</td></tr>
+        </tbody>
+      </table>
+
+      <h3>pigs</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>BIGINT</td><td>PK</td><td>Pig record identifier</td></tr>
+          <tr><td>farm_id</td><td>BIGINT</td><td>FK → farms, CASCADE</td><td>Parent farm</td></tr>
+          <tr><td>tag_number</td><td>VARCHAR</td><td>UNIQUE per farm</td><td>Ear tag or farm-assigned ID</td></tr>
+          <tr><td>breed, sex</td><td>VARCHAR</td><td>NULL</td><td>Livestock metadata</td></tr>
+          <tr><td>birth_date</td><td>DATE</td><td>NULL</td><td>Date of birth</td></tr>
+          <tr><td>notes</td><td>TEXT</td><td>NULL</td><td>Health or management notes</td></tr>
+        </tbody>
+      </table>
+
+      <h3>detections</h3>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>BIGINT</td><td>PK</td><td>Detection record identifier</td></tr>
+          <tr><td>farm_id</td><td>BIGINT</td><td>FK → farms, CASCADE</td><td>Farm where scan occurred</td></tr>
+          <tr><td>pig_id</td><td>BIGINT</td><td>FK → pigs, NULL ON DELETE</td><td>Optional linked pig</td></tr>
+          <tr><td>image_path</td><td>VARCHAR</td><td>NULL</td><td>Stored image under storage/app/public/detections/</td></tr>
+          <tr><td>disease</td><td>ENUM</td><td>asf | mange | swine_pox | healthy</td><td>ML classification label</td></tr>
+          <tr><td>confidence</td><td>DECIMAL(5,2)</td><td>DEFAULT 0</td><td>Model confidence percentage</td></tr>
+          <tr><td>status</td><td>ENUM</td><td>pending | confirmed | monitored | dismissed</td><td>Admin workflow status</td></tr>
+          <tr><td>notes</td><td>TEXT</td><td>NULL</td><td>Admin or farmer notes</td></tr>
+          <tr><td>detected_at</td><td>TIMESTAMP</td><td>INDEXED</td><td>Time of scan (defaults to created_at)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>notifications, personal_access_tokens, sessions</h3>
+      <table>
+        <thead><tr><th>Table</th><th>Key Fields</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>notifications</td><td>id (UUID), type, notifiable morph, data (JSON), read_at</td><td>Laravel database notifications for detections and profile review</td></tr>
+          <tr><td>personal_access_tokens</td><td>tokenable morph, token (hashed), abilities, expires_at</td><td>Sanctum API tokens for PigHealthMobile</td></tr>
+          <tr><td>sessions</td><td>id, user_id, payload, last_activity</td><td>Web session storage for admin Fortify login</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="technologies">
+      <h2>Technologies, Concepts, and Theories</h2>
+      <p>
+        The disease detection subsystem implements a classical computer-vision pipeline:
+        <strong>data collection → preprocessing → inference → post-processing → persistence</strong>.
+        The GIS subsystem implements <strong>spatial aggregation → visualization</strong>.
+      </p>
+
+      <h3>1. Data Collection</h3>
+      <div class="card">
+        <p><strong>Definition:</strong> Acquisition of pig images and farm location data from field users.</p>
+        <p><strong>Technology:</strong> Expo <code>expo-camera</code> / image picker on PigHealthMobile; multipart upload to Laravel API.</p>
+        <p><strong>GPS:</strong> Device geolocation for farm registration coordinates stored in <code>farms.latitude</code> / <code>longitude</code>.</p>
+        <p><strong>Implementation:</strong> <code>PigHealthMobile/app/scan.tsx</code>, <code>DetectionController@store</code></p>
+      </div>
+
+      <h3>2. Data Pre-processing</h3>
+      <div class="card">
+        <p><strong>Definition:</strong> Decode and validate uploaded images before model inference.</p>
+        <table>
+          <thead><tr><th>Step</th><th>Method</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr><td>Upload validation</td><td>Laravel Form Request (image mime, max size)</td><td><code>StoreDetectionRequest</code></td></tr>
+            <tr><td>Decode</td><td>OpenCV imdecode → BGR numpy array</td><td><code>PigHealthMLAPI/main.py</code></td></tr>
+            <tr><td>Pig gate</td><td>YOLOv8 pig-detect.pt bounding box check</td><td>Confirms pig presence in frame</td></tr>
+            <tr><td>Negative gate</td><td>YOLOv8n COCO — reject person/vehicle dominance</td><td>Reduces false positives from non-pig subjects</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. Feature Extraction &amp; Classification</h3>
+      <div class="card">
+        <p><strong>Definition:</strong> Deep learning classification of pig disease from visual features in the image.</p>
+        <table>
+          <thead><tr><th>Model</th><th>Task</th><th>Output Classes</th></tr></thead>
+          <tbody>
+            <tr><td>YOLOv8s-cls (best-cls.pt)</td><td>Image classification</td><td>asf, mange, swine_pox, healthy, not_pig</td></tr>
+            <tr><td>YOLOv8 detect (pig-detect.pt)</td><td>Object detection</td><td>pig bounding box</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Theory:</strong> Convolutional neural networks (CNNs) learn hierarchical visual features from labeled pig disease images. YOLOv8 classification head outputs class probabilities; top-1 label is accepted only when confidence and margin thresholds are met.</p>
+      </div>
+
+      <h3>4. GIS Visualization</h3>
+      <div class="card">
+        <p><strong>Definition:</strong> Spatial representation of farm locations and disease concentration for outbreak awareness.</p>
+        <table>
+          <thead><tr><th>Stage</th><th>Approach</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td>Source</td><td>farms.lat/lng + detections.disease</td><td>Joined coordinate-disease pairs</td></tr>
+            <tr><td>Filter</td><td>Infectious diseases only for heatmap weight</td><td>asf, mange, swine_pox</td></tr>
+            <tr><td>Render</td><td>Leaflet markers + heatmap.js layer</td><td>Interactive admin map page</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Implementation:</strong> <code>MapController</code>, <code>resources/js/pages/map/index.tsx</code></p>
+      </div>
+
+      <h3>Technology Stack Summary</h3>
+      <table>
+        <thead><tr><th>Category</th><th>Technologies</th></tr></thead>
+        <tbody>
+          <tr><td>Web Admin</td><td>Laravel 13, Inertia.js v3, React 19, Vite, TypeScript, Tailwind 4, Leaflet</td></tr>
+          <tr><td>Mobile</td><td>Expo SDK 54, expo-router, React Native, TypeScript</td></tr>
+          <tr><td>Backend API</td><td>Laravel Sanctum, Fortify, Repository → Service → Controller</td></tr>
+          <tr><td>AI / CV</td><td>FastAPI, Ultralytics YOLOv8, OpenCV, Uvicorn</td></tr>
+          <tr><td>Database</td><td>SQLite (dev), MySQL 8+ (prod)</td></tr>
+          <tr><td>Edge</td><td>Nginx reverse proxy, TLS termination (production)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="01-system-analysis.html">← System Analysis</a> ·
+      <a href="03-system-testing.html">Next: System Testing →</a>
+    </footer>
+  </div>
+</body>
+</html>

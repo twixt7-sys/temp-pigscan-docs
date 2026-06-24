@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PigHealth — Documentation Index</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="architecture/assets/theme.js"></script>
+  <link rel="stylesheet" href="architecture/assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html" class="active">Docs Home</a>
+      <a href="chapter1/index.html">Chapter I</a>
+      <a href="chapter2/index.html">Chapter II</a>
+      <a href="architecture/index.html">Architecture</a>
+      <a href="architecture/graph-viewer.html">Graph Viewer</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Capstone Technical Documentation</p>
+      <h1>PigHealth Documentation</h1>
+      <p class="lead">
+        Complete documentation for <strong>PigHealth: A Computer Vision and GIS-Based Pig Disease
+        Detection and Farm Monitoring</strong> — aligned with the capstone manuscript, codebase,
+        and Legacy College of Compostela requirements.
+      </p>
+      <div class="doc-meta">
+        <div class="item"><div class="label">Institution</div>Legacy College of Compostela, Institute of Information Technology</div>
+        <div class="item"><div class="label">Location</div>Compostela, Davao de Oro, Philippines</div>
+        <div class="item"><div class="label">Team</div>Sherwin S. Balilaon · Sherwin C. Labe · Mark Noriel S. Pregua</div>
+        <div class="item"><div class="label">Version</div>June 2026 · codebase-aligned</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>Manuscript Chapters</h2>
+      <ul class="toc-list">
+        <li><a href="chapter1/index.html"><strong>Chapter I — Introduction</strong></a>
+          <ul class="toc-list sub">
+            <li>Background of the study (global, national, local)</li>
+            <li>Objectives (IPO format)</li>
+            <li>Scope and limitations</li>
+            <li>References</li>
+          </ul>
+        </li>
+        <li><a href="chapter2/index.html"><strong>Chapter II — System Analysis, Design, Testing &amp; Maintenance</strong></a>
+          <ul class="toc-list sub">
+            <li>System analysis, requirements, use cases, DFDs</li>
+            <li>ERD, data dictionary, technologies</li>
+            <li>System testing approach</li>
+            <li>Security and maintenance plans</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Technical Reference</h2>
+      <table>
+        <thead><tr><th>Section</th><th>Description</th><th>Link</th></tr></thead>
+        <tbody>
+          <tr><td>Architecture</td><td>High-level design, components, AI pipeline, deployment</td><td><a href="architecture/index.html">architecture/index.html</a></td></tr>
+          <tr><td>Graph Viewer</td><td>Interactive diagrams from JSON/DBML sources</td><td><a href="architecture/graph-viewer.html">graph-viewer.html</a></td></tr>
+          <tr><td>API Catalog</td><td>REST /api/v1 endpoints</td><td><a href="backend/API_structure.json">backend/API_structure.json</a></td></tr>
+          <tr><td>Database Schema</td><td>Tables, fields, relationships</td><td><a href="database/database_schema.json">database/database_schema.json</a></td></tr>
+          <tr><td>Deployment</td><td>Production setup guide</td><td><a href="deployment.md">deployment.md</a></td></tr>
+          <tr><td>Backend structure</td><td>Scanned <code>PigHealthWeb/app/</code> tree</td><td><a href="backend/file_structure.tree">backend/file_structure.tree</a></td></tr>
+          <tr><td>Frontend structure</td><td>29 web pages + 62 mobile source files</td><td><a href="frontend/frontend_structure.tree">frontend/frontend_structure.tree</a></td></tr>
+          <tr><td>Project manifest</td><td>Vision, API summary, test counts</td><td><a href="general/Project.json">general/Project.json</a></td></tr>
+          <tr><td>Overview notes</td><td>Quick capstone reference</td><td><a href="general/PigHealth Overview.txt">PigHealth Overview.txt</a></td></tr>
+          <tr><td>Checklist</td><td>Docs &amp; project todos</td><td><a href="todo">todo</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Repository Components</h2>
+      <div class="card">
+        <table>
+          <thead><tr><th>Path</th><th>Role</th><th>Stack</th></tr></thead>
+          <tbody>
+            <tr><td><code>PigHealthWeb/</code></td><td>Admin web + REST API</td><td>Laravel 13, Inertia, React 19</td></tr>
+            <tr><td><code>PigHealthMobile/</code></td><td>Farmer field app</td><td>Expo SDK 54, expo-router</td></tr>
+            <tr><td><code>PigHealthMLAPI/</code></td><td>Disease inference</td><td>FastAPI, YOLOv8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Testing Packs</h2>
+      <ul>
+        <li><a href="testing/testing(IEEE)/README.md">IEEE system testing</a> — <code>bootstrap_pighealth_content.py</code></li>
+        <li><a href="testing/testing(UTAUT)/README.md">UTAUT usability study</a> — <code>bootstrap_pighealth_utaut.py</code></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Source Manuscript</h2>
+      <p>Chapter I content is derived from the approved capstone title document:</p>
+      <p><a href="../PigHealthMLAPI/docs/PigHealth-A-Computer-Vision-and-GIS-Based-Pig-Disease-Detection-and-Farm-Monitoring.pdf">PigHealth Capstone PDF</a></p>
+    </section>
+
+    <footer class="doc-footer">
+      PigHealth Capstone · <a href="general/Project.json">Project.json</a> ·
+      <a href="general/Implementation_Status_Summary.md">Implementation Status</a> ·
+      <a href="../README.md">Repository README</a>
+    </footer>
+  </div>
+</body>
+</html>

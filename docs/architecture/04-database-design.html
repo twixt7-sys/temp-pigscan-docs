@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.4 — Database Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html">Protocols</a>
+      <a href="04-database-design.html" class="active">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 4 · §2.1.2.4 Database Design</p>
+      <h1>Database Design &amp; Persistence</h1>
+      <p class="lead">Relational schema for PigHealth: users, farmers, farms, pigs, detections, and supporting tables. Source migrations in <code>PigHealthWeb/database/migrations/</code>.</p>
+    </header>
+
+    <section>
+      <h2>Database Platform</h2>
+      <table>
+        <thead><tr><th>Environment</th><th>Engine</th><th>Database Name</th></tr></thead>
+        <tbody>
+          <tr><td>Development</td><td>SQLite or XAMPP MySQL</td><td><code>database/database.sqlite</code> or local MySQL</td></tr>
+          <tr><td>Production</td><td>MySQL 8+</td><td><code>db_pig_health</code></td></tr>
+        </tbody>
+      </table>
+      <p>ORM: Laravel Eloquent. Naming: snake_case. Primary keys: bigint auto-increment (UUID for notifications).</p>
+    </section>
+
+    <section>
+      <h2>Entity-Relationship Overview</h2>
+      <figure class="diagram">
+        <figcaption>Figure 4.1 — Entity-Relationship Diagram</figcaption>
+        <div class="diagram-placeholder">
+          <span class="fig-id">Fig-4.1</span>
+          <p>Render <code>graphs/database-erd.dbml</code> at <a href="https://dbdiagram.io" target="_blank" rel="noopener">dbdiagram.io</a><br/>or use the <a href="graph-viewer.html">Graph Viewer</a>.</p>
+          <a href="graphs/database-erd.dbml">Open database-erd.dbml</a>
+        </div>
+      </figure>
+
+      <h3>Relationship Summary</h3>
+      <ul>
+        <li><strong>farmers 1──* farms</strong> — each farmer owns multiple farm locations</li>
+        <li><strong>farms 1──* pigs</strong> — pigs registered per farm with unique tag_number per farm</li>
+        <li><strong>farms 1──* detections</strong> — every scan linked to a farm</li>
+        <li><strong>pigs 1──* detections</strong> — optional pig linkage (nullable FK)</li>
+        <li><strong>farmers 1──* users</strong> — farmer role accounts link via users.farmer_id</li>
+        <li><strong>users 1──* personal_access_tokens</strong> — Sanctum mobile tokens</li>
+        <li><strong>users 1──* notifications</strong> — morph notifiable relationship</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Core Tables</h2>
+
+      <h3>users</h3>
+      <p>System accounts with role <code>admin</code> or <code>farmer</code>. Farmers have <code>profile_status</code> (pending/accepted/rejected) gating API access until admin approval.</p>
+
+      <h3>farmers</h3>
+      <p>Farmer registry entity with barangay (indexed for report filtering) and default GPS coordinates.</p>
+
+      <h3>farms</h3>
+      <p>Farm locations under a farmer. Unique constraint on <code>(farmer_id, name)</code>. Latitude/longitude power GIS map markers.</p>
+
+      <h3>pigs</h3>
+      <p>Individual pig records. Unique <code>(farm_id, tag_number)</code>. Optional breed, sex, birth_date.</p>
+
+      <h3>detections</h3>
+      <p>Disease scan results. Disease enum: <code>asf</code>, <code>mange</code>, <code>swine_pox</code>, <code>healthy</code>. Status workflow: <code>pending</code> → <code>confirmed</code> / <code>monitored</code> / <code>dismissed</code>. Indexed on disease, status, detected_at.</p>
+    </section>
+
+    <section>
+      <h2>Indexes &amp; Constraints</h2>
+      <table>
+        <thead><tr><th>Table</th><th>Index / Constraint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>users</td><td>email UNIQUE, role INDEX</td><td>Login lookup, role filtering</td></tr>
+          <tr><td>farmers</td><td>barangay INDEX</td><td>Report and map barangay filter</td></tr>
+          <tr><td>farms</td><td>(farmer_id, name) UNIQUE</td><td>Prevent duplicate farm names per farmer</td></tr>
+          <tr><td>pigs</td><td>(farm_id, tag_number) UNIQUE</td><td>Unique ear tags per farm</td></tr>
+          <tr><td>detections</td><td>disease, status, detected_at INDEX</td><td>Report aggregation, map queries</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>File Storage</h2>
+      <table>
+        <thead><tr><th>Asset</th><th>Disk</th><th>Path Pattern</th></tr></thead>
+        <tbody>
+          <tr><td>Detection images</td><td>public</td><td><code>detections/{uuid}.jpg</code></td></tr>
+          <tr><td>User avatars</td><td>public</td><td><code>avatars/{user_id}.jpg</code></td></tr>
+        </tbody>
+      </table>
+      <p>Served via <code>storage:link</code> → <code>public/storage/</code>. Production may migrate to S3-compatible object storage.</p>
+    </section>
+
+    <section>
+      <h2>Data Dictionary Reference</h2>
+      <p>Complete field-level data dictionary: <a href="../chapter2/02-system-design.html#data-dictionary">Chapter II — System Design</a> and <code>docs/database/database_schema.json</code>.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="03-communication-protocols.html">← Communication Protocols</a> ·
+      <a href="05-ai-pipeline.html">Next: AI Pipeline →</a>
+    </footer>
+  </div>
+</body>
+</html>

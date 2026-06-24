@@ -1,0 +1,153 @@
+// PigHealth — Entity-Relationship Diagram (DBML)
+// Source: Laravel migrations in PigHealthWeb/database/migrations/
+// Render at: https://dbdiagram.io  |  Export PNG/SVG for paper figures
+// Figure ID: Fig-4.1
+
+Project PigHealth {
+  database_type: 'MySQL'
+  Note: '''
+    Production: MySQL 8+ (db_pig_health)
+    Development: SQLite or XAMPP MySQL
+    Naming: snake_case Laravel conventions
+  '''
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar [not null]
+  email varchar [unique, not null]
+  email_verified_at datetime [null]
+  password varchar [not null]
+  role varchar [not null, default: 'farmer', note: 'admin | farmer']
+  farmer_id bigint [null, ref: > farmers.id]
+  preferences json [null]
+  avatar_path varchar [null]
+  profile_status varchar [default: 'pending', note: 'pending | accepted | rejected']
+  profile_reviewed_at datetime [null]
+  profile_reviewed_by bigint [null, ref: > users.id]
+  profile_rejection_reason text [null]
+  two_factor_secret text [null]
+  two_factor_recovery_codes text [null]
+  two_factor_confirmed_at datetime [null]
+  last_login_at datetime [null]
+  remember_token varchar [null]
+  deleted_at datetime [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    email
+    role
+    farmer_id
+  }
+}
+
+Table farmers {
+  id bigint [pk, increment]
+  name varchar [not null]
+  contact_number varchar [null]
+  barangay varchar [null]
+  address varchar [null]
+  latitude decimal(10,7) [null]
+  longitude decimal(10,7) [null]
+  notes text [null]
+  deleted_at datetime [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    barangay
+  }
+}
+
+Table farms {
+  id bigint [pk, increment]
+  farmer_id bigint [not null, ref: > farmers.id]
+  name varchar [not null]
+  barangay varchar [null]
+  address varchar [null]
+  latitude decimal(10,7) [null]
+  longitude decimal(10,7) [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    (farmer_id, name) [unique]
+    farmer_id
+  }
+}
+
+Table pigs {
+  id bigint [pk, increment]
+  farm_id bigint [not null, ref: > farms.id]
+  tag_number varchar [not null]
+  breed varchar [null]
+  sex varchar [null]
+  birth_date date [null]
+  notes text [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    (farm_id, tag_number) [unique]
+    farm_id
+  }
+}
+
+Table detections {
+  id bigint [pk, increment]
+  farm_id bigint [not null, ref: > farms.id]
+  pig_id bigint [null, ref: > pigs.id]
+  image_path varchar [null, note: 'storage/app/public/detections/']
+  disease varchar [not null, note: 'asf | mange | swine_pox | healthy']
+  confidence decimal(5,2) [default: 0]
+  status varchar [default: 'pending', note: 'pending | confirmed | monitored | dismissed']
+  notes text [null]
+  detected_at datetime [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    farm_id
+    pig_id
+    disease
+    status
+    detected_at
+  }
+}
+
+Table notifications {
+  id uuid [pk]
+  type varchar [not null]
+  notifiable_type varchar [not null]
+  notifiable_id bigint [not null]
+  data json [not null]
+  read_at datetime [null]
+  created_at datetime
+  updated_at datetime
+
+  indexes {
+    (notifiable_type, notifiable_id)
+  }
+}
+
+Table personal_access_tokens {
+  id bigint [pk, increment]
+  tokenable_type varchar [not null]
+  tokenable_id bigint [not null]
+  name varchar [not null]
+  token varchar(64) [unique, not null]
+  abilities text [null]
+  last_used_at datetime [null]
+  expires_at datetime [null]
+  created_at datetime
+  updated_at datetime
+}
+
+// Relationship summary
+// farmers 1──* farms
+// farms 1──* pigs
+// farms 1──* detections
+// pigs 1──* detections (optional)
+// farmers 1──* users
+// users 1──* personal_access_tokens

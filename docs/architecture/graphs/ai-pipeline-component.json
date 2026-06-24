@@ -1,0 +1,45 @@
+{
+  "diagram_id": "Fig-2.3",
+  "title": "AI / Computer Vision Pipeline",
+  "section": "2.1.2.3",
+  "format": "component_diagram",
+  "integration_boundary": "Laravel DiseaseClassifier → HTTP POST PigHealthMLAPI /v1/predict",
+  "nodes": [
+    { "id": "upload", "label": "Image Upload", "stage": "input", "description": "JPEG/PNG from mobile camera or web form" },
+    { "id": "decode", "label": "OpenCV Decode", "stage": "preprocess", "description": "BGR numpy array from uploaded bytes" },
+    { "id": "pig_detect", "label": "Pig Detector (optional)", "stage": "gate", "model": "pig-detect.pt", "description": "YOLO detection — confirms pig presence" },
+    { "id": "negative_gate", "label": "COCO Negative Gate", "stage": "gate", "model": "yolov8n.pt", "description": "Rejects dominant person/vehicle/non-animal subjects" },
+    { "id": "classify", "label": "Disease Classifier", "stage": "inference", "model": "best-cls.pt", "description": "YOLOv8s-cls top-5 probabilities" },
+    { "id": "validate", "label": "Threshold Validator", "stage": "postprocess", "description": "MIN_CONFIDENCE ≥ 55%, MIN_MARGIN ≥ 12%" },
+    { "id": "label_map", "label": "Label Normalizer", "stage": "postprocess", "description": "Maps training aliases to asf/mange/swine_pox/healthy" },
+    { "id": "response", "label": "JSON Response", "stage": "output", "description": "status: success | rejected | error" }
+  ],
+  "edges": [
+    { "from": "upload", "to": "decode" },
+    { "from": "decode", "to": "pig_detect" },
+    { "from": "pig_detect", "to": "negative_gate", "condition": "no pig box" },
+    { "from": "pig_detect", "to": "classify", "condition": "pig confirmed" },
+    { "from": "negative_gate", "to": "classify", "condition": "passed gate" },
+    { "from": "classify", "to": "validate" },
+    { "from": "validate", "to": "label_map" },
+    { "from": "label_map", "to": "response" }
+  ],
+  "models_and_libraries": [
+    { "name": "YOLOv8s-cls", "file": "best-cls.pt", "task": "classification", "classes": ["asf", "mange", "swine_pox", "healthy", "not_pig"] },
+    { "name": "YOLOv8 detect", "file": "pig-detect.pt", "task": "detection", "classes": ["pig"] },
+    { "name": "YOLOv8n COCO", "file": "yolov8n.pt", "task": "negative gate", "classes": "COCO 80 classes" }
+  ],
+  "output_schema": {
+    "status": "success | rejected | error",
+    "disease": "asf | mange | swine_pox | healthy",
+    "confidence": "float 0-100",
+    "margin": "float top1-top2 gap",
+    "reason": "string when rejected"
+  },
+  "training_pipeline": [
+    "dataset_raw/ → prepare_dataset.py → dataset_cls/",
+    "train.py → best-cls.pt",
+    "build_detector_dataset.py → dataset_det/",
+    "train_detector.py → pig-detect.pt"
+  ]
+}

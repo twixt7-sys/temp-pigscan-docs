@@ -1,0 +1,37 @@
+{
+  "diagram_id": "Fig-2.5",
+  "title": "Client Application Architecture",
+  "section": "2.1.2",
+  "format": "component",
+  "description": "Dual-client architecture: Inertia React admin web and Expo mobile field app sharing the same Laravel API.",
+  "clients": [
+    {
+      "id": "web_admin",
+      "label": "PigHealthWeb (Admin)",
+      "technology": "Laravel Inertia + React 19 + Vite + Tailwind 4",
+      "structure": {
+        "pages": ["dashboard", "detections", "farmers", "farms", "pigs", "map", "reports", "profile-reviews", "users", "settings"],
+        "components": ["enterprise shell", "data tables", "forms", "Leaflet map", "charts"],
+        "hooks": ["useAppearance", "useSearch", "usePagination"],
+        "config": ["app-navigation.ts", "disease labels"]
+      }
+    },
+    {
+      "id": "mobile_farmer",
+      "label": "PigHealthMobile (Farmer)",
+      "technology": "Expo SDK 54 + expo-router + React Native",
+      "structure": {
+        "screens": ["index (home)", "scan", "records", "farms", "pigs", "notifications", "profile"],
+        "contexts": ["auth-context", "appearance-context", "app-sync"],
+        "lib": ["api.ts REST client", "media.ts camera helpers"],
+        "components": ["auth-screen", "scan-camera", "farm-sheet", "pig-sheet"]
+      }
+    }
+  ],
+  "shared_contracts": [
+    "Disease enum: asf, mange, swine_pox, healthy",
+    "DetectionStatus: pending, confirmed, monitored, dismissed",
+    "REST API /api/v1 JSON responses",
+    "Sanctum bearer token (mobile) / session cookie (web admin)"
+  ]
+}

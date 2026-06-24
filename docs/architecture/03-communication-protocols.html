@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.3 — Communication Protocols</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <nav class="site-nav">
+      <a href="index.html">Index</a>
+      <a href="01-high-level-architecture.html">§2.1 Overview</a>
+      <a href="02-system-components.html">Components</a>
+      <a href="03-communication-protocols.html" class="active">Protocols</a>
+      <a href="04-database-design.html">Database</a>
+      <a href="05-ai-pipeline.html">AI Module</a>
+      <a href="06-deployment.html">Deployment</a>
+      <a href="07-workflows-diagrams.html">Workflows</a>
+    </nav>
+
+    <header class="doc-header">
+      <p class="eyebrow">Chapter 3 · §2.1.3 Communication Protocols</p>
+      <h1>REST &amp; Internal ML Communication</h1>
+    </header>
+
+    <section id="rest">
+      <h2><span class="ref">2.1.3.1</span> REST APIs for CRUD Operations</h2>
+      <p>Mobile API base: <code>/api/v1</code>. Authenticated requests include <code>Authorization: Bearer &lt;sanctum_token&gt;</code>. Admin web uses Fortify session cookies on separate web routes. Pagination uses Laravel standard <code>page</code> / <code>per_page</code> query parameters.</p>
+
+      <h3>Authentication — <code>/api/v1/auth</code></h3>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td>/barangays</td><td>No</td><td>List barangays for registration</td></tr>
+          <tr><td>POST</td><td>/login</td><td>No</td><td>Login; returns token or 2FA challenge</td></tr>
+          <tr><td>POST</td><td>/two-factor-challenge</td><td>No</td><td>Complete 2FA login</td></tr>
+          <tr><td>POST</td><td>/register</td><td>No</td><td>Farmer self-registration with avatar</td></tr>
+          <tr><td>POST</td><td>/forgot-password</td><td>No</td><td>Request password reset email</td></tr>
+          <tr><td>POST</td><td>/logout</td><td>Yes</td><td>Revoke current Sanctum token</td></tr>
+          <tr><td>GET</td><td>/me</td><td>Yes</td><td>Current user summary</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Profile — <code>/api/v1</code></h3>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td>/profile</td><td>Yes</td><td>Full profile with farmer and farms</td></tr>
+          <tr><td>PATCH</td><td>/profile</td><td>Yes</td><td>Update profile fields</td></tr>
+          <tr><td>POST</td><td>/profile/avatar</td><td>Yes</td><td>Upload avatar image</td></tr>
+          <tr><td>GET</td><td>/profile/scan-farm</td><td>farmer+approved</td><td>Default farm for scanning</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Farms &amp; Pigs</h3>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET/POST</td><td>/farms</td><td>farmer+approved</td><td>List or create farm with GPS</td></tr>
+          <tr><td>PATCH</td><td>/farms/{id}</td><td>farmer+approved</td><td>Update farm</td></tr>
+          <tr><td>GET</td><td>/farms/suggestions</td><td>farmer+approved</td><td>Autocomplete search</td></tr>
+          <tr><td>GET/POST</td><td>/pigs</td><td>farmer+approved</td><td>List or create pig (farm_id filter)</td></tr>
+          <tr><td>PATCH</td><td>/pigs/{id}</td><td>farmer+approved</td><td>Update pig</td></tr>
+          <tr><td>GET</td><td>/pigs/suggestions</td><td>farmer+approved</td><td>Autocomplete (requires farm_id)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Detections — <code>/api/v1/detections</code></h3>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td>/detections</td><td>farmer+approved</td><td>Paginated detection history</td></tr>
+          <tr><td>GET</td><td>/detections/{id}</td><td>farmer+approved</td><td>Detection detail</td></tr>
+          <tr><td>POST</td><td>/detections</td><td>farmer+approved</td><td>Multipart image → ML classify → store record</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Notifications &amp; Security</h3>
+      <table>
+        <thead><tr><th>Module</th><th>Key Endpoints</th></tr></thead>
+        <tbody>
+          <tr><td>Notifications</td><td>GET /notifications, POST /notifications/read-all, POST /notifications/{id}/read</td></tr>
+          <tr><td>Security</td><td>GET /security, PUT /security/password, POST /security/two-factor/*</td></tr>
+          <tr><td>Dashboard</td><td>GET /dashboard — farmer metrics and recent detections</td></tr>
+        </tbody>
+      </table>
+
+      <figure class="diagram">
+        <figcaption>Figure 3.3 — REST API Surface Map</figcaption>
+        <div class="diagram-placeholder"><span class="fig-id">Fig-3.3</span><a href="graph-viewer.html">Graph Viewer</a> · <a href="graphs/rest-api-catalog.json">rest-api-catalog.json</a></div>
+      </figure>
+    </section>
+
+    <section id="web-routes">
+      <h2>Admin Web Routes (Inertia)</h2>
+      <p>Session-authenticated web routes for administrators only (<code>web.admin</code> middleware):</p>
+      <table>
+        <thead><tr><th>Group</th><th>Routes</th></tr></thead>
+        <tbody>
+          <tr><td>Registry</td><td>/farmers, /farms, /pigs, /detections</td></tr>
+          <tr><td>Insights</td><td>/map, /reports, /analytics/drill-down</td></tr>
+          <tr><td>Administration</td><td>/users, /profile-reviews, /dashboard</td></tr>
+          <tr><td>Export</td><td>/export/farmers, /export/farms, /export/detections, /reports/pdf, /reports/csv</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ml">
+      <h2><span class="ref">2.1.3.2</span> Internal ML API (PigHealthMLAPI)</h2>
+      <p>Not exposed to mobile clients. Called by Laravel <code>DiseaseClassifier</code> service only.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td>/</td><td>Health check: model task, thresholds, loaded weights</td></tr>
+          <tr><td>POST</td><td>/v1/predict</td><td>Multipart image file → JSON classification result</td></tr>
+        </tbody>
+      </table>
+      <h3>Response Schema (success)</h3>
+      <pre class="graph-source" style="padding:1rem;border-radius:10px"><code>{
+  "status": "success",
+  "disease": "mange",
+  "confidence": 78.5,
+  "margin": 22.1,
+  "probabilities": { "asf": 2.1, "mange": 78.5, "swine_pox": 5.2, "healthy": 14.2 }
+}</code></pre>
+    </section>
+
+    <section id="inertia">
+      <h2>Inertia Protocol (Admin Web)</h2>
+      <p>Laravel returns Inertia responses with page component name and serialized props. React pages under <code>resources/js/pages/</code> hydrate client-side. CSRF token included in <code>X-XSRF-TOKEN</code> header for mutating requests. No separate SPA API for admin CRUD — forms post to web controllers directly.</p>
+    </section>
+
+    <footer class="doc-footer">
+      <a href="02-system-components.html">← System Components</a> ·
+      <a href="04-database-design.html">Next: Database Design →</a>
+    </footer>
+  </div>
+</body>
+</html>

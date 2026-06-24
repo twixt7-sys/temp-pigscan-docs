@@ -1,0 +1,83 @@
+{
+  "source": "docs/general/Project.json + PigHealth capstone PDF",
+  "project": {
+    "name": "PigHealth",
+    "subtitle": "Computer Vision and GIS-Based Pig Disease Detection and Farm Monitoring",
+    "group": "PigHealth Capstone Group",
+    "institution": "Legacy College of Compostela — Institute of Information Technology",
+    "repositoryLayout": "monorepo (PigHealthWeb + PigHealthMobile + PigHealthMLAPI)",
+    "packages": [
+      {
+        "name": "PigHealthWeb",
+        "path": "PigHealthWeb/",
+        "role": "Laravel 13 + Inertia/React admin + REST API"
+      },
+      {
+        "name": "PigHealthMobile",
+        "path": "PigHealthMobile/",
+        "role": "Expo SDK 54 farmer field app"
+      },
+      {
+        "name": "PigHealthMLAPI",
+        "path": "PigHealthMLAPI/",
+        "role": "FastAPI + YOLOv8 disease classification"
+      }
+    ]
+  },
+  "functional_requirements_for_traceability": [
+    "Role-based login (admin web, farmer mobile)",
+    "Farmer self-registration with admin profile review",
+    "Farm and pig registry with GPS coordinates",
+    "Pig image upload and ML disease classification",
+    "Detection history and status workflow",
+    "GIS map with heatmap for infectious cases",
+    "Reports and CSV/PDF export",
+    "In-app notifications"
+  ],
+  "non_functional_for_system_report": [
+    {
+      "nfr": "ML inference latency",
+      "how_to_test_brief": "POST /v1/predict under typical image sizes"
+    },
+    {
+      "nfr": "RBAC / farmer data isolation",
+      "how_to_test_brief": "Farmer cannot access other farmer farms"
+    },
+    {
+      "nfr": "Profile approval gate",
+      "how_to_test_brief": "Pending farmer blocked from scan endpoints"
+    }
+  ],
+  "demo_environment": {
+    "api_base": "http://127.0.0.1:8000/api/v1",
+    "ml_health": "http://127.0.0.1:8001/",
+    "web_url": "http://127.0.0.1:8000",
+    "note": "Use php artisan migrate --seed; admin@pighealth.test / password"
+  },
+  "key_routes_for_docs": {
+    "auth": [
+      "POST /api/v1/auth/login",
+      "POST /api/v1/auth/register"
+    ],
+    "farms": [
+      "GET/POST /api/v1/farms"
+    ],
+    "pigs": [
+      "GET/POST /api/v1/pigs"
+    ],
+    "detections": [
+      "POST /api/v1/detections",
+      "GET /api/v1/detections"
+    ],
+    "ml": [
+      "POST /v1/predict"
+    ],
+    "reports": [
+      "GET /reports",
+      "GET /reports/pdf"
+    ],
+    "map": [
+      "GET /map"
+    ]
+  }
+}
